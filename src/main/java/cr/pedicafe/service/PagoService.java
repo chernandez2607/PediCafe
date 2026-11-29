@@ -15,11 +15,14 @@ public class PagoService {
 
     private final PagoRepository pagoRepository;
     private final PedidoRepository pedidoRepository;
+    private final InventarioPedidoService inventarioPedidoService;
 
     public PagoService(PagoRepository pagoRepository,
-            PedidoRepository pedidoRepository) {
+            PedidoRepository pedidoRepository,
+            InventarioPedidoService inventarioPedidoService) {
         this.pagoRepository = pagoRepository;
         this.pedidoRepository = pedidoRepository;
+        this.inventarioPedidoService = inventarioPedidoService;
     }
 
     @Transactional(readOnly = true)
@@ -66,6 +69,7 @@ public class PagoService {
         pago.setIdUsuarioRegistra(idUsuarioRegistra);
 
         if ("TARJETA_SIMULADA".equals(metodoPago)) {
+            inventarioPedidoService.consumirPedido(pedido, idUsuarioRegistra);
             pago.setEstadoPago("PAGADO");
             pago.setFechaPago(LocalDateTime.now());
             pago.setReferencia(UUID.randomUUID().toString());
@@ -104,6 +108,8 @@ public class PagoService {
                     "El pago no está pendiente");
         }
 
+        inventarioPedidoService.consumirPedido(
+                pago.getPedido(), idUsuarioRegistra);
         pago.setEstadoPago("PAGADO");
         pago.setFechaPago(LocalDateTime.now());
         pago.setIdUsuarioRegistra(idUsuarioRegistra);

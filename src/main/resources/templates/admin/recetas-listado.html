@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/nav :: head(#{recipe.page.title})}"></head>
+<body>
+<div class="pc-app">
+    <aside th:replace="~{fragments/nav :: sidebar('recetas')}"></aside>
+    <div class="pc-main">
+        <header th:replace="~{fragments/nav :: pageHeader(#{header.admin}, #{recipe.header.title}, #{recipe.header.subtitle})}"></header>
+        <main class="pc-content">
+            <div class="pc-content-heading">
+                <div>
+                    <h2 th:text="#{recipe.list.heading}">Recetas</h2>
+                    <p th:text="#{recipe.list.subtitle}">Relaciona los productos con sus ingredientes.</p>
+                </div>
+                <a class="btn btn-pc-accent" th:href="@{/admin/recetas/nueva}" th:text="#{recipe.create}">＋ Nueva receta</a>
+            </div>
+            <th:block th:replace="~{fragments/nav :: flashMessages}"></th:block>
+            <div class="pc-table-wrap table-responsive" th:if="${!recetas.isEmpty()}">
+                <table class="table table-striped pc-table">
+                    <thead>
+                    <tr>
+                        <th th:text="#{recipe.column.product}">Producto</th>
+                        <th th:text="#{recipe.column.status}">Estado</th>
+                        <th class="text-end" th:text="#{recipe.column.actions}">Acciones</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="receta : ${recetas}">
+                        <td class="fw-semibold" th:text="${receta.producto.nombre}">Producto</td>
+                        <td>
+                            <span class="pc-status" th:classappend="${!receta.activo} ? ' inactive' : ''"
+                                  th:text="${receta.activo ? #messages.msg('recipe.status.active') : #messages.msg('recipe.status.inactive')}">Activa</span>
+                        </td>
+                        <td>
+                            <div class="pc-row-actions justify-content-end">
+                                <a class="btn btn-pc-light btn-sm" th:href="@{/admin/recetas/{id}(id=${receta.idReceta})}" th:text="#{recipe.action.details}">Ingredientes</a>
+                                <a class="btn btn-pc-light btn-sm" th:href="@{/admin/recetas/editar/{id}(id=${receta.idReceta})}" th:text="#{recipe.action.edit}">Editar</a>
+                                <form method="post" th:action="@{/admin/recetas/estado/{id}(id=${receta.idReceta})}">
+                                    <button class="btn btn-outline-secondary btn-sm" type="submit"
+                                            th:text="${receta.activo ? #messages.msg('recipe.action.deactivate') : #messages.msg('recipe.action.activate')}">Desactivar</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="pc-empty" th:if="${recetas.isEmpty()}" th:text="#{recipe.empty}">No hay recetas registradas.</div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

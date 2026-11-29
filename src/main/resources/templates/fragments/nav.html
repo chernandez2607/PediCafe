@@ -47,10 +47,13 @@
             <a class="pc-nav-link" th:if="${esAdmin}" th:classappend="${active == 'categorias'} ? ' active' : ''" th:href="@{/admin/categorias}">
                 <span class="pc-nav-mark">◫</span><span th:text="#{nav.categories}">Categorías</span>
             </a>
-            <a class="pc-nav-link" th:if="${esAdmin or esBarista}" th:classappend="${active == 'inventario'} ? ' active' : ''" th:href="@{/admin/inventario}">
+            <a class="pc-nav-link" th:if="${esAdmin}" th:classappend="${active == 'inventario'} ? ' active' : ''" th:href="@{/admin/inventario}">
                 <span class="pc-nav-mark">▣</span><span th:text="#{nav.inventory}">Inventario</span>
             </a>
-            <a class="pc-nav-link" th:if="${esAdmin or esBarista}" th:classappend="${active == 'recetas'} ? ' active' : ''" th:href="@{/admin/recetas}">
+            <a class="pc-nav-link" th:if="${esAdmin}" th:classappend="${active == 'unidades'} ? ' active' : ''" th:href="@{/admin/unidades-medida}">
+                <span class="pc-nav-mark">◉</span><span th:text="#{nav.units}">Unidades de medida</span>
+            </a>
+            <a class="pc-nav-link" th:if="${esAdmin}" th:classappend="${active == 'recetas'} ? ' active' : ''" th:href="@{/admin/recetas}">
                 <span class="pc-nav-mark">✎</span><span th:text="#{nav.recipes}">Recetas</span>
             </a>
             <a class="pc-nav-link" th:if="${esAdmin or esCajero}" th:classappend="${active == 'reportes'} ? ' active' : ''" th:href="@{/admin/reportes}">

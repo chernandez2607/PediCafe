@@ -1,7 +1,6 @@
 package cr.pedicafe.service;
 
 import cr.pedicafe.domain.Pedido;
-import cr.pedicafe.domain.Pago;
 import java.util.Map;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,7 +30,7 @@ public class CajaService {
                 notas,
                 idUsuarioRegistra);
 
-        Pago pago = pagoService.registrarPago(
+        pagoService.registrarPago(
                 pedido.getIdPedido(),
                 metodoPago,
                 idUsuarioRegistra);

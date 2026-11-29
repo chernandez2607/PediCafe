@@ -33,11 +33,15 @@ public class SecurityConfig {
                 .requestMatchers("/pedidos/**").hasRole(Rol.CLIENTE)
                 // Solo administrador
                 .requestMatchers("/admin/usuarios/**", "/admin/roles/**",
-                        "/admin/productos/**", "/admin/categorias/**")
+                        "/admin/productos/**", "/admin/categorias/**",
+                        "/admin/unidades-medida", "/admin/unidades-medida/**")
                     .hasRole(Rol.ADMINISTRADOR)
-                // Inventario y recetas
-                .requestMatchers("/admin/inventario/**", "/admin/recetas/**")
-                    .hasAnyRole(Rol.ADMINISTRADOR, Rol.BARISTA)
+                // Inventario: solo administrador
+                .requestMatchers("/admin/inventario/**")
+                    .hasRole(Rol.ADMINISTRADOR)
+                // Recetas: solo administrador
+                .requestMatchers("/admin/recetas/**")
+                    .hasRole(Rol.ADMINISTRADOR)
                 // Reportes
                 .requestMatchers("/admin/reportes/**")
                     .hasAnyRole(Rol.ADMINISTRADOR, Rol.CAJERO)

@@ -37,6 +37,19 @@ public class ProductoService {
     }
 
     @Transactional(readOnly = true)
+    public List<Producto> getProductosPorNombreExacto(String nombre) {
+        return productoRepository.findByNombreAndActivoTrueOrderByNombreAsc(nombre);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Producto> getProductosPorNombreExactoYCategoria(
+            String nombre, Integer idCategoria) {
+        return productoRepository
+                .findByNombreAndCategoriaIdCategoriaAndActivoTrueOrderByNombreAsc(
+                        nombre, idCategoria);
+    }
+
+    @Transactional(readOnly = true)
     public Optional<Producto> getProducto(Integer idProducto) {
         return productoRepository.findById(idProducto);
     }

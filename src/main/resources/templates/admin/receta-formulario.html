@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/nav :: head(#{recipe.form.page.title})}"></head>
+<body>
+<div class="pc-app">
+    <aside th:replace="~{fragments/nav :: sidebar('recetas')}"></aside>
+    <div class="pc-main">
+        <header th:replace="~{fragments/nav :: pageHeader(#{header.admin}, receta.idReceta == null ? #{recipe.form.create.title} : #{recipe.form.edit.title}, #{recipe.header.subtitle})}"></header>
+        <main class="pc-content">
+            <a class="pc-back-link" th:href="@{/admin/recetas}" th:text="#{recipe.back.list}">Volver a recetas</a>
+            <div th:replace="~{fragments/nav :: formError}"></div>
+            <form class="pc-form-card" method="post" th:action="@{/admin/recetas/guardar}" th:object="${receta}">
+                <input type="hidden" th:field="*{idReceta}">
+                <div class="mb-3">
+                    <label class="form-label pc-form-label" for="idProducto" th:text="#{recipe.form.product}">Producto</label>
+                    <select class="form-select pc-form-control" id="idProducto" name="idProducto" required>
+                        <option value="" th:text="#{recipe.form.product.choose}">Seleccione un producto</option>
+                        <option th:each="producto : ${productos}" th:value="${producto.idProducto}"
+                                th:selected="${idProductoSeleccionado != null and idProductoSeleccionado == producto.idProducto}"
+                                th:text="${producto.nombre}">Producto</option>
+                    </select>
+                </div>
+                <div class="pc-form-actions">
+                    <button class="btn btn-pc-primary" type="submit" th:text="#{recipe.form.save}">Guardar receta</button>
+                    <a class="btn btn-pc-light" th:href="@{/admin/recetas}" th:text="#{form.cancel}">Cancelar</a>
+                </div>
+            </form>
+        </main>
+    </div>
+</div>
+</body>
+</html>
