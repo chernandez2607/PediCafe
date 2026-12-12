@@ -25,6 +25,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.security.Principal;
+import cr.pedicafe.domain.PedidoHistorialEstado;
+import cr.pedicafe.repository.PedidoHistorialEstadoRepository;
 
 @Service
 @RequiredArgsConstructor
@@ -38,6 +40,7 @@ public class PedidoService {
     private final ProductoRepository productoRepository;
     private final ConfiguracionSistemaService configuracionSistemaService;
     private final PagoService pagoService;
+    private final PedidoHistorialEstadoRepository historial;
 
     @Value("${pedicafe.retiro.apertura:08:00}")
     private String apertura;
@@ -182,7 +185,7 @@ public class PedidoService {
         pedido.setTotal(resumen.getTotal());
         pedido.setNotas(notas);
 
-        Pedido guardado = pedidoRepository.save(pedido);
+        Pedido guardado = guardarConEstadoInicial(pedido);
 
         List<DetallePedido> detalles = new ArrayList<>();
 
@@ -308,7 +311,7 @@ public class PedidoService {
         pedido.setTotal(resumen.getTotal());
         pedido.setNotas(notas);
 
-        Pedido guardado = pedidoRepository.save(pedido);
+        Pedido guardado = guardarConEstadoInicial(pedido);
 
         List<DetallePedido> detalles = new ArrayList<>();
 
@@ -383,7 +386,23 @@ public class PedidoService {
                 .findIdClienteActivoPorCorreo(correo)
                 .orElse(null);
     }
+    // Guarda el pedido y registra su primer estado en el historial.
+    // Aplica para pedidos en línea y presenciales.
+    private Pedido guardarConEstadoInicial(Pedido pedido) {
 
+        Pedido guardado = pedidoRepository.save(pedido);
+
+        PedidoHistorialEstado inicio = new PedidoHistorialEstado();
+
+        inicio.setPedido(guardado);
+        inicio.setEstadoNuevo(guardado.getEstadoActual());
+        inicio.setFechaCambio(guardado.getFechaPedido());
+        inicio.setIdUsuario(guardado.getIdUsuarioRegistra());
+
+        historial.save(inicio);
+
+        return guardado;
+    }
     private void validarUsuario(Integer idUsuario) {
         if (idUsuario == null || idUsuario < 1) {
             throw new IllegalStateException("order.login.required");

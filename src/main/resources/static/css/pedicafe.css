@@ -98,3 +98,10 @@ a { color: var(--pc-coffee); }
     .pc-product-image, .pc-product-image-placeholder { height: 150px; }
     .pc-detail-image { min-height: 230px; max-height: 300px; }
 }
+@media (min-width: 768px) {
+
+    .pc-sidebar {
+        overflow-y: auto;
+    }
+
+}

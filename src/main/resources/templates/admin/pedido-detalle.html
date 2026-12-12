@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="es"
+      th:lang="${#locale.language}"
+      xmlns:th="http://www.thymeleaf.org">
+
+    <head th:replace="~{fragments/nav :: head(#{gestion.detalle})}">
+    </head>
+
+    <body>
+
+        <div class="pc-app">
+
+            <!-- Menú lateral -->
+            <aside th:replace="~{fragments/nav :: sidebar('gestion')}">
+            </aside>
+
+            <div class="pc-main">
+
+                <!-- Encabezado -->
+                <header th:replace="~{fragments/nav :: pageHeader(#{header.admin}, #{gestion.detalle}, #{gestion.desc})}">
+                </header>
+
+                <main class="pc-content">
+
+                    <section th:with="p=${info.pedido}">
+
+                        <!-- Botones de navegación -->
+                        <div class="d-flex flex-wrap gap-2 mb-4">
+
+                            <!-- Regresa conservando los filtros -->
+                            <a class="btn btn-pc-light me-auto"
+                               th:href="@{/admin/pedidos(q=${param.q},estado=${param.estado},tipo=${param.tipo},desde=${param.desde},hasta=${param.hasta},pagina=${param.pagina})}"
+                               th:text="#{gestion.volver}">
+                            </a>
+
+                            <!-- Acceso al módulo de pagos -->
+                            <a class="btn btn-pc-primary"
+                               th:if="${esAdmin or esCajero}"
+                               th:href="@{/pagos/listado}"
+                               th:text="#{gestion.caja}">
+                            </a>
+
+                            <!-- Acceso al módulo de preparación -->
+                            <a class="btn btn-pc-primary"
+                               th:if="${esAdmin or esBarista}"
+                               th:href="@{/barista/cola}"
+                               th:text="#{gestion.cola}">
+                            </a>
+
+                        </div>
+
+                        <div class="row g-3">
+
+                            <!-- Información general del pedido -->
+                            <div class="col-xl-8">
+
+                                <article class="bg-white border rounded-3 p-3 mb-3 text-break">
+
+                                    <!-- Estado actual -->
+                                    <span class="pc-role-badge"
+                                          th:text="${#messages.msg('order.status.' + p.estadoActual)}">
+                                    </span>
+
+                                    <!-- Número del pedido -->
+                                    <h2 class="h5 my-3"
+                                        th:text="${p.numeroPedido}">
+                                    </h2>
+
+                                    <dl class="row small">
+
+                                        <!-- Modalidad -->
+                                        <dt class="col-sm-5"
+                                            th:text="#{gestion.tipo}">
+                                        </dt>
+
+                                        <dd class="col-sm-7"
+                                            th:text="${#messages.msg('gestion.' + p.tipoPedido)}">
+                                        </dd>
+
+                                        <!-- Cliente -->
+                                        <dt class="col-sm-5"
+                                            th:text="#{gestion.cliente}">
+                                        </dt>
+
+                                        <dd class="col-sm-7"
+                                            th:text="${info.cliente} ?: #{gestion.sinCliente}">
+                                        </dd>
+
+                                        <!-- Usuario que registró el pedido -->
+                                        <dt class="col-sm-5"
+                                            th:text="#{gestion.registro}">
+                                        </dt>
+
+                                        <dd class="col-sm-7"
+                                            th:text="${info.registradoPor}">
+                                        </dd>
+
+                                        <!-- Fecha del pedido -->
+                                        <dt class="col-sm-5"
+                                            th:text="#{order.date}">
+                                        </dt>
+
+                                        <dd class="col-sm-7"
+                                            th:text="${#temporals.format(p.fechaPedido, 'dd/MM/yyyy HH:mm')}">
+                                        </dd>
+
+                                        <!-- Fecha de retiro -->
+                                        <dt class="col-sm-5"
+                                            th:text="#{order.pickup.label}">
+                                        </dt>
+
+                                        <dd class="col-sm-7"
+                                            th:text="${#temporals.format(p.fechaRetiro, 'dd/MM/yyyy HH:mm')} ?: #{order.pickup.unscheduled}">
+                                        </dd>
+
+                                        <!-- Código de retiro -->
+                                        <dt class="col-sm-5"
+                                            th:text="#{order.code}">
+                                        </dt>
+
+                                        <dd class="col-sm-7"
+                                            th:text="${p.codigoRetiro}">
+                                        </dd>
+
+                                        <!-- Notas del pedido -->
+                                        <dt class="col-sm-5"
+                                            th:text="#{gestion.notas}">
+                                        </dt>
+
+                                        <dd class="col-sm-7"
+                                            th:text="${p.notas} ?: '—'">
+                                        </dd>
+
+                                    </dl>
+
+                                </article>
+
+                                <!-- Tabla de productos -->
+                                <div class="pc-table-wrap">
+
+                                    <div class="table-responsive">
+
+                                        <table class="table pc-table">
+
+                                            <thead>
+
+                                                <tr>
+
+                                                    <th th:text="#{cart.product}">
+                                                    </th>
+
+                                                    <th th:text="#{cart.quantity}">
+                                                    </th>
+
+                                                    <th th:text="#{cart.unitPrice}">
+                                                    </th>
+
+                                                    <th th:text="#{cart.lineSubtotal}">
+                                                    </th>
+
+                                                </tr>
+
+                                            </thead>
+
+                                            <tbody>
+
+                                                <!-- Recorre los productos del pedido -->
+                                                <tr th:each="d : ${info.lineas}">
+
+                                                    <td th:text="${d.nombreProductoSnapshot}">
+                                                    </td>
+
+                                                    <td th:text="${d.cantidad}">
+                                                    </td>
+
+                                                    <td th:text="|₡${#numbers.formatDecimal(d.precioUnitarioSnapshot, 1, 'POINT', 2, 'COMMA')}|">
+                                                    </td>
+
+                                                    <td th:text="|₡${#numbers.formatDecimal(d.subtotalLinea, 1, 'POINT', 2, 'COMMA')}|">
+                                                    </td>
+
+                                                </tr>
+
+                                            </tbody>
+
+                                            <!-- Resumen de montos -->
+                                            <tfoot>
+
+                                                <tr>
+
+                                                    <td colspan="3"
+                                                        th:text="#{cart.subtotal}">
+                                                    </td>
+
+                                                    <td th:text="|₡${#numbers.formatDecimal(p.subtotal, 1, 'POINT', 2, 'COMMA')}|">
+                                                    </td>
+
+                                                </tr>
+
+                                                <tr>
+
+                                                    <td colspan="3"
+                                                        th:text="#{cart.tax(${p.impuestoPorcentaje})}">
+                                                    </td>
+
+                                                    <td th:text="|₡${#numbers.formatDecimal(p.impuestoMonto, 1, 'POINT', 2, 'COMMA')}|">
+                                                    </td>
+
+                                                </tr>
+
+                                                <tr class="fw-bold">
+
+                                                    <td colspan="3"
+                                                        th:text="#{cart.total}">
+                                                    </td>
+
+                                                    <td th:text="|₡${#numbers.formatDecimal(p.total, 1, 'POINT', 2, 'COMMA')}|">
+                                                    </td>
+
+                                                </tr>
+
+                                            </tfoot>
+
+                                        </table>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <!-- Información de pago e inventario -->
+                            <div class="col-xl-4">
+
+                                <article class="bg-white border rounded-3 p-3 mb-3 small text-break">
+
+                                    <h2 class="h6"
+                                        th:text="#{gestion.pago}">
+                                    </h2>
+
+                                    <!-- Pedido sin registro de pago -->
+                                    <p th:if="${info.pagos.empty}"
+                                       th:text="#{gestion.sinPago}">
+                                    </p>
+
+                                    <!-- Información de los pagos -->
+                                    <div th:each="a : ${info.pagos}">
+
+                                        <strong th:text="${#messages.msgOrNull('gestion.' + a.estadoPago) ?: a.estadoPago}">
+                                        </strong>
+
+                                        ·
+
+                                        <span th:text="${#messages.msgOrNull('gestion.' + a.metodoPago) ?: a.metodoPago}">
+                                        </span>
+
+                                        <div th:text="|₡${#numbers.formatDecimal(a.monto, 1, 'POINT', 2, 'COMMA')}|">
+                                        </div>
+
+                                        <div th:if="${a.fechaPago != null}"
+                                             th:text="${#temporals.format(a.fechaPago, 'dd/MM/yyyy HH:mm')}">
+                                        </div>
+
+                                        <small th:text="${a.referencia}">
+                                        </small>
+
+                                    </div>
+
+                                    <hr>
+
+                                    <!-- Registro del consumo de inventario -->
+                                    <strong th:text="#{nav.inventory}">
+                                    </strong>
+
+                                    <div th:text="${info.consumo} ? #{gestion.consumo} : #{gestion.sinConsumo}">
+                                    </div>
+
+                                </article>
+
+                                <!-- Historial de estados del pedido -->
+                                <article class="bg-white border rounded-3 p-3 text-break">
+
+                                    <h2 class="h6"
+                                        th:text="#{gestion.cambios}">
+                                    </h2>
+
+                                    <!-- Mensaje cuando no existe historial -->
+                                    <p th:if="${info.cambios.empty}"
+                                       th:text="#{gestion.sinCambios}">
+                                    </p>
+
+                                    <!-- Seguimiento cronológico -->
+                                    <ol class="small mb-0">
+
+                                        <li class="mt-3"
+                                            th:each="h : ${info.cambios}">
+
+                                            <strong th:text="${#messages.msg('order.status.' + h.estadoNuevo)}">
+                                            </strong>
+
+                                            <div th:text="${#temporals.format(h.fechaCambio, 'dd/MM/yyyy HH:mm:ss')}">
+                                            </div>
+
+                                            <small>
+
+                                                <span th:text="#{gestion.usuario}">
+                                                </span>
+
+                                                #<span th:text="${h.idUsuario}">
+                                                </span>
+
+                                            </small>
+
+                                            <div th:text="${h.observacion}">
+                                            </div>
+
+                                        </li>
+
+                                    </ol>
+
+                                </article>
+
+                            </div>
+
+                        </div>
+
+                    </section>
+
+                </main>
+
+            </div>
+
+        </div>
+
+    </body>
+
+</html>

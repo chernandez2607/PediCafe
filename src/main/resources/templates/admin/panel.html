@@ -14,6 +14,22 @@
                 </div>
             </div>
             <div class="pc-panel-grid">
+                <!-- Gestión operativa de pedidos -->
+                <a class="pc-panel-card"
+                   th:if="${esAdmin or esCajero or esBarista}"
+                   th:href="@{/admin/pedidos}">
+
+                    <span class="pc-panel-icon">▤</span>
+
+                    <h3 th:text="#{gestion.titulo}">
+                        Gestión de pedidos
+                    </h3>
+
+                    <p th:text="#{gestion.desc}">
+                        Consultá los pedidos, pagos y avances de preparación.
+                    </p>
+
+                </a>
                 <a class="pc-panel-card" th:if="${esAdmin}" th:href="@{/admin/productos}">
                     <span class="pc-panel-icon">▦</span><h3 th:text="#{nav.products}">Productos</h3><p th:text="#{panel.products.text}">Catálogo del menú.</p>
                 </a>

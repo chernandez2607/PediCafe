@@ -88,7 +88,7 @@ public class BaristaService {
                     "Los datos son obligatorios");
         }
 
-        Pedido pedido = pedidoRepository.findById(idPedido)
+        Pedido pedido = pedidoRepository.paraActualizar(idPedido)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Pedido no encontrado"));
 

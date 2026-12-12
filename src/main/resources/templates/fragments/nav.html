@@ -41,6 +41,18 @@
             <a class="pc-nav-link" th:classappend="${active == 'panel'} ? ' active' : ''" th:href="@{/admin}">
                 <span class="pc-nav-mark">◧</span><span th:text="#{nav.panel}">Panel</span>
             </a>
+            <!-- Gestión operativa de pedidos -->
+            <a class="pc-nav-link"
+               th:classappend="${active == 'gestion'} ? ' active' : ''"
+               th:href="@{/admin/pedidos}">
+
+                <span class="pc-nav-mark">▤</span>
+
+                <span th:text="#{gestion.titulo}">
+                    Gestión de pedidos
+                </span>
+
+            </a>
             <a class="pc-nav-link" th:if="${esAdmin}" th:classappend="${active == 'productos'} ? ' active' : ''" th:href="@{/admin/productos}">
                 <span class="pc-nav-mark">▦</span><span th:text="#{nav.products}">Productos</span>
             </a>
