@@ -59,3 +59,13 @@ develop: integración del trabajo del equipo.
 feature/hu-XX-descripcion: desarrollo de una historia de usuario. Ejemplo: feature/hu-01-menu.
 
 fix/descripcion: corrección de errores.
+
+
+
+Usuarios----
+
+
+Nombre: Barista Prueba Correo: barista@pedicafe.com Contraseña:baristaprueba
+Nombre: Cajero Prueba Correo: cajero@pedicafe.com Contraseña: cajeroprueba
+Nombre: Cliente Prueba Correo: cliente@pedicafe.com Contraseña: clienteprueba
+Nombre (ADMIN): Nicole Sancho Valverde correo: nico@gmail.com Contraseña:12345678
