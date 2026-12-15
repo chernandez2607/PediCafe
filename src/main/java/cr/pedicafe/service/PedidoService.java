@@ -25,18 +25,22 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.security.Principal;
+import cr.pedicafe.domain.PedidoHistorialEstado;
+import cr.pedicafe.repository.PedidoHistorialEstadoRepository;
 
 @Service
 @RequiredArgsConstructor
 public class PedidoService {
 
-    private static final ZoneId ZONA =
-            ZoneId.of("America/Costa_Rica");
+    private static final ZoneId ZONA
+            = ZoneId.of("America/Costa_Rica");
 
     private final PedidoRepository pedidoRepository;
     private final DetallePedidoRepository detallePedidoRepository;
     private final ProductoRepository productoRepository;
     private final ConfiguracionSistemaService configuracionSistemaService;
+    private final PagoService pagoService;
+    private final PedidoHistorialEstadoRepository historial;
 
     @Value("${pedicafe.retiro.apertura:08:00}")
     private String apertura;
@@ -108,8 +112,8 @@ public class PedidoService {
             }
         }
 
-        Map<Integer, Integer> copia =
-                new LinkedHashMap<>(cantidades);
+        Map<Integer, Integer> copia
+                = new LinkedHashMap<>(cantidades);
 
         for (Map.Entry<Integer, Integer> entrada : copia.entrySet()) {
             Integer idProducto = entrada.getKey();
@@ -181,7 +185,7 @@ public class PedidoService {
         pedido.setTotal(resumen.getTotal());
         pedido.setNotas(notas);
 
-        Pedido guardado = pedidoRepository.save(pedido);
+        Pedido guardado = guardarConEstadoInicial(pedido);
 
         List<DetallePedido> detalles = new ArrayList<>();
 
@@ -197,6 +201,130 @@ public class PedidoService {
             detalle.setSubtotalLinea(
                     item.getSubtotal().setScale(
                             2, RoundingMode.HALF_UP));
+
+            detalles.add(detalle);
+        }
+
+        detallePedidoRepository.saveAll(detalles);
+        detallePedidoRepository.flush();
+
+// Registrar el pago asociado al pedido.
+        pagoService.registrarPago(
+                guardado.getIdPedido(),
+                formulario.getMetodoPago(),
+                idUsuario
+        );
+
+        return guardado;
+    }
+
+    @Transactional
+    public Pedido crearPedidoPresencial(
+            Map<Integer, Integer> cantidades,
+            String notas,
+            Integer idUsuarioRegistra) {
+
+        if (idUsuarioRegistra == null || idUsuarioRegistra < 1) {
+            throw new IllegalArgumentException(
+                    "Debe indicar el usuario que registra el pedido");
+        }
+
+        if (cantidades == null || cantidades.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "El pedido debe contener productos");
+        }
+
+        Map<Integer, Integer> copia
+                = new LinkedHashMap<>(cantidades);
+
+        for (Map.Entry<Integer, Integer> entrada : copia.entrySet()) {
+            Integer idProducto = entrada.getKey();
+            Integer cantidad = entrada.getValue();
+
+            if (idProducto == null || idProducto < 1
+                    || cantidad == null || cantidad < 1
+                    || cantidad > 20) {
+
+                throw new IllegalArgumentException(
+                        "Producto o cantidad inválida");
+            }
+        }
+
+        Map<Integer, Producto> productos = new LinkedHashMap<>();
+
+        for (Producto producto
+                : productoRepository.findAllById(copia.keySet())) {
+
+            productos.put(producto.getIdProducto(), producto);
+        }
+
+        List<ItemCarrito> items = new ArrayList<>();
+
+        for (Map.Entry<Integer, Integer> entrada : copia.entrySet()) {
+            Producto producto = productos.get(entrada.getKey());
+
+            if (producto == null || !producto.isActivo()) {
+                throw new IllegalArgumentException(
+                        "Producto no encontrado o inactivo");
+            }
+
+            if (producto.getPrecio() == null
+                    || producto.getPrecio().signum() <= 0) {
+
+                throw new IllegalArgumentException(
+                        "Precio de producto inválido");
+            }
+
+            items.add(new ItemCarrito(producto, entrada.getValue()));
+        }
+
+        if (notas != null) {
+            notas = notas.trim();
+
+            if (notas.length() > 500) {
+                throw new IllegalArgumentException(
+                        "Las notas no pueden superar 500 caracteres");
+            }
+
+            if (notas.isEmpty()) {
+                notas = null;
+            }
+        }
+
+        ResumenCarrito resumen = new ResumenCarrito(
+                items,
+                configuracionSistemaService.getImpuestoPorcentaje());
+
+        Pedido pedido = new Pedido();
+
+        pedido.setNumeroPedido(generarNumeroPedido());
+        pedido.setCodigoRetiro(generarCodigoRetiro());
+        pedido.setTipoPedido("PRESENCIAL");
+        pedido.setIdUsuarioCliente(null);
+        pedido.setIdUsuarioRegistra(idUsuarioRegistra);
+        pedido.setFechaPedido(LocalDateTime.now(ZONA));
+        pedido.setFechaRetiro(LocalDateTime.now(ZONA));
+        pedido.setEstadoActual("RECIBIDO");
+        pedido.setSubtotal(resumen.getSubtotal());
+        pedido.setImpuestoPorcentaje(resumen.getImpuestoPorcentaje());
+        pedido.setImpuestoMonto(resumen.getImpuestoMonto());
+        pedido.setTotal(resumen.getTotal());
+        pedido.setNotas(notas);
+
+        Pedido guardado = guardarConEstadoInicial(pedido);
+
+        List<DetallePedido> detalles = new ArrayList<>();
+
+        for (ItemCarrito item : items) {
+            DetallePedido detalle = new DetallePedido();
+
+            detalle.setPedido(guardado);
+            detalle.setProducto(productos.get(item.getIdProducto()));
+            detalle.setNombreProductoSnapshot(item.getNombre());
+            detalle.setCantidad(item.getCantidad().shortValue());
+            detalle.setPrecioUnitarioSnapshot(item.getPrecioUnitario());
+            detalle.setSubtotalLinea(
+                    item.getSubtotal().setScale(2, RoundingMode.HALF_UP));
 
             detalles.add(detalle);
         }
@@ -227,8 +355,8 @@ public class PedidoService {
 
         return pedidoRepository
                 .findByIdPedidoAndIdUsuarioCliente(idPedido, idUsuario)
-                .orElseThrow(() ->
-                        new IllegalArgumentException("order.notFound"));
+                .orElseThrow(()
+                        -> new IllegalArgumentException("order.notFound"));
     }
 
     @Transactional(readOnly = true)
@@ -240,6 +368,7 @@ public class PedidoService {
         return detallePedidoRepository
                 .findByPedidoIdPedidoOrderByIdDetallePedidoAsc(idPedido);
     }
+
     @Transactional(readOnly = true)
     public Integer getIdClienteAutenticado(Principal principal) {
 
@@ -256,6 +385,23 @@ public class PedidoService {
         return pedidoRepository
                 .findIdClienteActivoPorCorreo(correo)
                 .orElse(null);
+    }
+    // Guarda el pedido y registra su primer estado en el historial.
+    // Aplica para pedidos en línea y presenciales.
+    private Pedido guardarConEstadoInicial(Pedido pedido) {
+
+        Pedido guardado = pedidoRepository.save(pedido);
+
+        PedidoHistorialEstado inicio = new PedidoHistorialEstado();
+
+        inicio.setPedido(guardado);
+        inicio.setEstadoNuevo(guardado.getEstadoActual());
+        inicio.setFechaCambio(guardado.getFechaPedido());
+        inicio.setIdUsuario(guardado.getIdUsuarioRegistra());
+
+        historial.save(inicio);
+
+        return guardado;
     }
     private void validarUsuario(Integer idUsuario) {
         if (idUsuario == null || idUsuario < 1) {

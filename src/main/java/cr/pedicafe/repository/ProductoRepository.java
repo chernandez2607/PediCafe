@@ -9,6 +9,9 @@ import org.springframework.stereotype.Repository;
 public interface ProductoRepository extends JpaRepository<Producto, Integer> {
     List<Producto> findByActivoTrueOrderByNombreAsc();
     List<Producto> findByCategoriaIdCategoriaAndActivoTrueOrderByNombreAsc(Integer idCategoria);
+    List<Producto> findByNombreAndActivoTrueOrderByNombreAsc(String nombre);
+    List<Producto> findByNombreAndCategoriaIdCategoriaAndActivoTrueOrderByNombreAsc(
+            String nombre, Integer idCategoria);
     boolean existsByCategoriaIdCategoriaAndActivoTrue(Integer idCategoria);
     boolean existsByCategoriaIdCategoria(Integer idCategoria);
 }

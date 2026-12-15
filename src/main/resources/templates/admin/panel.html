@@ -14,19 +14,44 @@
                 </div>
             </div>
             <div class="pc-panel-grid">
+                <!-- Gestión operativa de pedidos -->
+                <a class="pc-panel-card"
+                   th:if="${esAdmin or esCajero or esBarista}"
+                   th:href="@{/admin/pedidos}">
+
+                    <span class="pc-panel-icon">▤</span>
+
+                    <h3 th:text="#{gestion.titulo}">
+                        Gestión de pedidos
+                    </h3>
+
+                    <p th:text="#{gestion.desc}">
+                        Consultá los pedidos, pagos y avances de preparación.
+                    </p>
+
+                </a>
                 <a class="pc-panel-card" th:if="${esAdmin}" th:href="@{/admin/productos}">
                     <span class="pc-panel-icon">▦</span><h3 th:text="#{nav.products}">Productos</h3><p th:text="#{panel.products.text}">Catálogo del menú.</p>
                 </a>
                 <a class="pc-panel-card" th:if="${esAdmin}" th:href="@{/admin/categorias}">
                     <span class="pc-panel-icon">◫</span><h3 th:text="#{nav.categories}">Categorías</h3><p th:text="#{panel.categories.text}">Organización del menú.</p>
                 </a>
-                <a class="pc-panel-card" th:if="${esAdmin or esBarista}" th:href="@{/admin/inventario}">
+                <a class="pc-panel-card" th:if="${esAdmin}" th:href="@{/admin/inventario}">
                     <span class="pc-panel-icon">▣</span><h3 th:text="#{nav.inventory}">Inventario</h3><p th:text="#{panel.inventory.text}">Insumos y existencias.</p>
                 </a>
-                <a class="pc-panel-card" th:if="${esAdmin or esBarista}" th:href="@{/admin/recetas}">
+                <a class="pc-panel-card" th:if="${esAdmin}" th:href="@{/admin/recetas}">
                     <span class="pc-panel-icon">✎</span><h3 th:text="#{nav.recipes}">Recetas</h3><p th:text="#{panel.recipes.text}">Insumos por producto.</p>
                 </a>
-                <a class="pc-panel-card" th:if="${esAdmin or esCajero}" th:href="@{/admin/reportes}">
+                <!-- Módulo de preparación: barista -->
+                <a class="pc-panel-card" th:if="${esAdmin or esBarista}" th:href="@{/barista/cola}">
+                    <span class="pc-panel-icon">☕</span><h3 th:text="#{gestion.cola}">Cola de preparación</h3><p th:text="#{panel.barista.text}">Pedidos por preparar y entregar.</p>
+                </a>
+                <!-- Módulo de cobro: cajero -->
+                <a class="pc-panel-card" th:if="${esAdmin or esCajero}" th:href="@{/caja/presencial}">
+                    <span class="pc-panel-icon">＄</span><h3 th:text="#{nav.cashier}">Caja presencial</h3><p th:text="#{panel.cashier.text}">Cobro de pedidos en mostrador.</p>
+                </a>
+                <!-- Reportes: solo administrador -->
+                <a class="pc-panel-card" th:if="${esAdmin}" th:href="@{/admin/reportes}">
                     <span class="pc-panel-icon">▥</span><h3 th:text="#{nav.reports}">Reportes</h3><p th:text="#{panel.reports.text}">Ventas del negocio.</p>
                 </a>
                 <a class="pc-panel-card" th:if="${esAdmin}" th:href="@{/admin/usuarios}">

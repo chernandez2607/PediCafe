@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/nav :: head(#{page.unitForm.title})}"></head>
+<body>
+<div class="pc-app">
+    <aside th:replace="~{fragments/nav :: sidebar('unidades')}"></aside>
+    <div class="pc-main">
+        <header th:replace="~{fragments/nav :: pageHeader(#{header.admin}, unidadMedida.idUnidad == null ? #{header.unitCreate.title} : #{header.unitEdit.title}, #{header.units.subtitle})}"></header>
+        <main class="pc-content">
+            <a class="pc-back-link" th:href="@{/admin/unidades-medida}"><span aria-hidden="true">←</span> <span th:text="#{form.units.back}">Volver a unidades</span></a>
+            <div th:replace="~{fragments/nav :: formError}"></div>
+            <form class="pc-form-card" method="post" th:action="@{/admin/unidades-medida/guardar}" th:object="${unidadMedida}">
+                <input type="hidden" th:field="*{idUnidad}">
+                <div class="mb-3">
+                    <label class="form-label pc-form-label" for="nombre" th:text="#{unit.form.name}">Nombre</label>
+                    <input class="form-control pc-form-control" id="nombre" th:field="*{nombre}" maxlength="50" autocomplete="off" required>
+                    <div class="pc-field-error" th:errors="*{nombre}"></div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label pc-form-label" for="abreviatura" th:text="#{unit.form.abbreviation}">Abreviatura</label>
+                    <input class="form-control pc-form-control" id="abreviatura" th:field="*{abreviatura}" maxlength="10" autocomplete="off" required>
+                    <div class="pc-field-error" th:errors="*{abreviatura}"></div>
+                </div>
+                <div class="pc-form-actions">
+                    <button class="btn btn-pc-primary" type="submit" th:text="#{unit.form.save}">Guardar unidad</button>
+                    <a class="btn btn-pc-light" th:href="@{/admin/unidades-medida}" th:text="#{form.cancel}">Cancelar</a>
+                </div>
+            </form>
+        </main>
+    </div>
+</div>
+</body>
+</html>

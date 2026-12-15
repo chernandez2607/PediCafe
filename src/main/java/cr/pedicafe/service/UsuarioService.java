@@ -104,22 +104,97 @@ public class UsuarioService {
         usuarioRepository.save(usuario);
     }
 
-   
+    // Crea un usuario nuevo (colaborador o cliente) o modifica uno existente.
+    // Si idUsuario es null se crea; si no, se actualiza.
     @Transactional
-    public void actualizarRolYEstado(Integer idUsuario, Integer idRol,
-                                     boolean activo, String correoAdministrador) {
-        Usuario usuario = getUsuario(idUsuario)
-                .orElseThrow(() -> new IllegalArgumentException("user.notFound"));
+    public void guardar(Integer idUsuario, String nombre, String correo,
+                        String contrasena, Integer idRol, boolean activo,
+                        String correoAdministrador) {
+
+        // Validaciones de los datos del formulario
+        if (nombre == null || nombre.isBlank()) {
+            throw new IllegalArgumentException("validation.user.name.required");
+        }
+        if (nombre.trim().length() > 100) {
+            throw new IllegalArgumentException("validation.user.name.size");
+        }
+        if (correo == null || correo.isBlank()) {
+            throw new IllegalArgumentException("validation.user.email.required");
+        }
+        if (!correo.contains("@")) {
+            throw new IllegalArgumentException("validation.user.email.invalid");
+        }
+        if (correo.trim().length() > 150) {
+            throw new IllegalArgumentException("validation.user.email.size");
+        }
+
+        String correoNormalizado = normalizarCorreo(correo);
+
         Rol rol = rolRepository.findById(idRol)
                 .orElseThrow(() -> new IllegalArgumentException("role.notFound"));
 
-        boolean esSuPropiaCuenta = usuario.getCorreo().equalsIgnoreCase(correoAdministrador);
-        if (esSuPropiaCuenta && (!activo || !Rol.ADMINISTRADOR.equals(rol.getNombre()))) {
+        // Se verifica si el correo ya existe, excluyendo al usuario actual
+        Optional<Usuario> usuarioDuplicado = usuarioRepository.findByCorreoIgnoreCase(correoNormalizado);
+        if (usuarioDuplicado.isPresent()) {
+            Usuario encontrado = usuarioDuplicado.get();
+            if (idUsuario == null || !encontrado.getIdUsuario().equals(idUsuario)) {
+                throw new IllegalArgumentException("user.email.duplicate");
+            }
+        }
+
+        Usuario usuario;
+        if (idUsuario == null) {
+            // Usuario nuevo: la contraseña es obligatoria
+            if (contrasena == null || contrasena.isBlank()) {
+                throw new IllegalArgumentException("validation.user.password.required");
+            }
+            usuario = new Usuario();
+        } else {
+            usuario = getUsuario(idUsuario)
+                    .orElseThrow(() -> new IllegalArgumentException("user.notFound"));
+
+            // El administrador no puede desactivarse, quitarse el rol ni cambiar su correo
+            boolean esSuPropiaCuenta = usuario.getCorreo().equalsIgnoreCase(correoAdministrador);
+            if (esSuPropiaCuenta && (!activo
+                    || !Rol.ADMINISTRADOR.equals(rol.getNombre())
+                    || !usuario.getCorreo().equalsIgnoreCase(correoNormalizado))) {
+                throw new IllegalStateException("user.self.change");
+            }
+        }
+
+        // Si la contraseña viene vacía al editar, se mantiene la actual.
+        // Si viene con datos, se valida y se encripta la nueva.
+        if (contrasena != null && !contrasena.isBlank()) {
+            if (contrasena.length() < 8 || contrasena.length() > 72) {
+                throw new IllegalArgumentException("validation.user.password.size");
+            }
+            usuario.setContrasenaHash(passwordEncoder.encode(contrasena));
+        }
+
+        usuario.setNombre(nombre.trim());
+        usuario.setCorreo(correoNormalizado);
+        usuario.setRol(rol);
+        usuario.setActivo(activo);
+
+        try {
+            usuarioRepository.saveAndFlush(usuario);
+        } catch (DataIntegrityViolationException ex) {
+            // Respaldo: la base tiene UNIQUE en correo.
+            throw new IllegalArgumentException("user.email.duplicate");
+        }
+    }
+
+    // Activa o desactiva un usuario. Un usuario inactivo no puede iniciar sesión.
+    @Transactional
+    public void cambiarEstado(Integer idUsuario, String correoAdministrador) {
+        Usuario usuario = getUsuario(idUsuario)
+                .orElseThrow(() -> new IllegalArgumentException("user.notFound"));
+
+        if (usuario.getCorreo().equalsIgnoreCase(correoAdministrador)) {
             throw new IllegalStateException("user.self.change");
         }
 
-        usuario.setRol(rol);
-        usuario.setActivo(activo);
+        usuario.setActivo(!usuario.isActivo());
         usuarioRepository.save(usuario);
     }
 

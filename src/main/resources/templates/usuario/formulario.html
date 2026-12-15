@@ -5,22 +5,38 @@
 <div class="pc-app">
     <aside th:replace="~{fragments/nav :: sidebar('usuarios')}"></aside>
     <div class="pc-main">
-        <header th:replace="~{fragments/nav :: pageHeader(#{header.admin}, #{header.userEdit.title}, #{header.userEdit.subtitle})}"></header>
+        <header th:replace="~{fragments/nav :: pageHeader(#{header.admin}, ${usuario.idUsuario == null} ? #{header.userCreate.title} : #{header.userEdit.title}, ${usuario.idUsuario == null} ? #{header.userCreate.subtitle} : #{header.userEdit.subtitle})}"></header>
         <main class="pc-content">
             <a class="pc-back-link" th:href="@{/admin/usuarios}"><span aria-hidden="true">←</span> <span th:text="#{form.user.back}">Volver a usuarios</span></a>
+            <div th:replace="~{fragments/nav :: formError}"></div>
             <form class="pc-form-card" method="post" th:action="@{/admin/usuarios/guardar}">
-                <input type="hidden" name="idUsuario" th:value="${usuario.idUsuario}">
-                <dl class="pc-profile-data">
-                    <dt th:text="#{form.user.name}">Nombre</dt>
-                    <dd th:text="${usuario.nombre}">Nombre</dd>
-                    <dt th:text="#{form.user.email}">Correo</dt>
-                    <dd th:text="${usuario.correo}">correo</dd>
-                </dl>
+                <!-- Si es un usuario nuevo el idUsuario va vacío -->
+                <input type="hidden" name="idUsuario" th:value="${usuario.idUsuario}" th:if="${usuario.idUsuario != null}">
+                <div class="mb-3">
+                    <label class="form-label pc-form-label" for="nombre" th:text="#{form.user.name}">Nombre</label>
+                    <input class="form-control pc-form-control" id="nombre" name="nombre" th:value="${usuario.nombre}"
+                           maxlength="100" autocomplete="off" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label pc-form-label" for="correo" th:text="#{form.user.email}">Correo</label>
+                    <input class="form-control pc-form-control" type="email" id="correo" name="correo" th:value="${usuario.correo}"
+                           maxlength="150" autocomplete="off" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label pc-form-label" for="contrasena" th:text="#{form.user.password}">Contraseña</label>
+                    <!-- Al crear la contraseña es obligatoria; al editar es opcional -->
+                    <input class="form-control pc-form-control" type="password" id="contrasena" name="contrasena"
+                           minlength="8" maxlength="72" autocomplete="new-password"
+                           th:required="${usuario.idUsuario == null}">
+                    <div class="form-text" th:if="${usuario.idUsuario != null}" th:text="#{form.user.password.keep}">
+                        Dejala vacía para mantener la contraseña actual.
+                    </div>
+                </div>
                 <div class="mb-3">
                     <label class="form-label pc-form-label" for="idRol" th:text="#{form.user.role}">Rol</label>
                     <select class="form-select pc-form-select" id="idRol" name="idRol" required>
                         <option th:each="r : ${roles}" th:value="${r.idRol}" th:text="${r.nombre}"
-                                th:selected="${r.idRol == usuario.rol.idRol}">CLIENTE</option>
+                                th:selected="${usuario.rol != null and r.idRol == usuario.rol.idRol}">CLIENTE</option>
                     </select>
                 </div>
                 <div class="form-check">

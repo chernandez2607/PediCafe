@@ -7,14 +7,142 @@
     <div class="pc-main">
         <header th:replace="~{fragments/nav :: pageHeader(#{header.admin}, #{header.inventory.title}, #{header.inventory.subtitle})}"></header>
         <main class="pc-content">
-            <a class="pc-back-link" th:href="@{/admin}"><span aria-hidden="true">←</span> <span th:text="#{panel.back}">Volver al panel</span></a>
-            <!-- Vista navegable lo demas se completa en el avance 3 -->
-            <div class="pc-empty">
-                <p class="fw-semibold" th:text="#{inventory.pending.title}">Inventario de insumos</p>
-                <p th:text="#{inventory.pending.text}">Disponible en el Avance 3.</p>
+
+            <div class="pc-content-heading">
+                <div>
+                    <h2 th:text="#{inventory.list.heading}">Inventario de insumos</h2>
+                    <p th:text="#{inventory.list.subtitle}">Controla existencias y niveles mínimos.</p>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-pc-light" th:href="@{/admin/inventario/movimientos}" th:text="#{movement.history.link}">Historial de movimientos</a>
+                    <a class="btn btn-pc-accent" th:href="@{/admin/inventario/nuevo}" th:text="#{inventory.create}">＋ Nuevo insumo</a>
+                </div>
             </div>
+            <th:block th:replace="~{fragments/nav :: flashMessages}"></th:block>
+            <div class="pc-table-wrap table-responsive" th:if="${!insumos.isEmpty()}">
+                <table class="table table-striped pc-table">
+                    <thead>
+                    <tr>
+                        <th th:text="#{inventory.column.name}">Insumo</th>
+                        <th th:text="#{inventory.column.unit}">Unidad</th>
+                        <th th:text="#{inventory.column.quantity}">Cantidad disponible</th>
+                        <th th:text="#{inventory.column.minimum}">Stock mínimo</th>
+                        <th th:text="#{inventory.column.status}">Estado</th>
+                        <th class="text-end" th:text="#{inventory.column.actions}">Acciones</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="insumo : ${insumos}">
+                        <td class="fw-semibold" th:text="${insumo.nombre}">Café molido</td>
+                        <td th:text="|${insumo.unidad.nombre} (${insumo.unidad.abreviatura})|">Gramo (g)</td>
+                        <td>
+                            <span th:text="${#numbers.formatDecimal(insumo.cantidadDisponible, 1, 'COMMA', 3, 'POINT')}">0,000</span>
+                            <span class="badge bg-danger ms-2" th:if="${insumo.cantidadDisponible <= insumo.stockMinimo}" th:text="#{inventory.status.low}">Bajo mínimo</span>
+                        </td>
+                        <td th:text="${#numbers.formatDecimal(insumo.stockMinimo, 1, 'COMMA', 3, 'POINT')}">0,000</td>
+                        <td>
+                            <span class="pc-status" th:classappend="${!insumo.activo} ? ' inactive' : ''"
+                                  th:text="${insumo.activo ? #messages.msg('inventory.status.active') : #messages.msg('inventory.status.inactive')}">Activo</span>
+                        </td>
+                        <td>
+                            <div class="pc-row-actions justify-content-end">
+                                <button th:if="${insumo.activo}" class="btn btn-outline-success btn-sm" type="button"
+                                        data-bs-toggle="modal"
+                                        th:attr="data-bs-target=|#modalAgregar-${insumo.idInsumo}|"
+                                        th:text="#{movement.action.add}">＋ Agregar</button>
+                                <button th:if="${insumo.activo}" class="btn btn-outline-warning btn-sm" type="button"
+                                        data-bs-toggle="modal"
+                                        th:attr="data-bs-target=|#modalRetirar-${insumo.idInsumo}|"
+                                        th:text="#{movement.action.remove}">− Retirar</button>
+                                <a class="btn btn-pc-light btn-sm"
+                                   th:href="@{/admin/inventario/editar/{id}(id=${insumo.idInsumo})}"
+                                   th:text="#{inventory.action.edit}">Editar</a>
+                                <form method="post" th:action="@{/admin/inventario/estado/{id}(id=${insumo.idInsumo})}">
+                                    <button class="btn btn-outline-secondary btn-sm" type="submit"
+                                            th:text="${insumo.activo ? #messages.msg('inventory.action.deactivate') : #messages.msg('inventory.action.activate')}">Desactivar</button>
+                                </form>
+                                <button class="btn btn-outline-danger btn-sm" type="button"
+                                        data-bs-toggle="modal" data-bs-target="#confirmModal"
+                                        th:data-bs-id="${insumo.idInsumo}"
+                                        th:data-bs-descripcion="${insumo.nombre}"
+                                        th:text="#{inventory.action.delete}">Eliminar</button>
+                            </div>
+                            <div th:if="${insumo.activo}" class="modal fade" th:id="|modalAgregar-${insumo.idInsumo}|" tabindex="-1" aria-hidden="true">
+                                <div class="modal-dialog modal-dialog-centered">
+                                    <div class="modal-content">
+                                        <form method="post" th:action="@{/admin/inventario/movimientos/registrar-rapido}">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title" th:text="#{movement.modal.add.title}">Agregar existencias</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" th:attr="aria-label=#{accessibility.close}"></button>
+                                            </div>
+                                            <div class="modal-body text-start">
+                                                <p class="fw-semibold" th:text="|${insumo.nombre} (${insumo.unidad.abreviatura})|">Café (kg)</p>
+                                                <p class="text-muted"><span th:text="#{movement.modal.currentStock}">Existencia actual:</span>
+                                                    <span th:text="${#numbers.formatDecimal(insumo.cantidadDisponible, 1, 'COMMA', 3, 'POINT')}">2,005</span>
+                                                    <span th:text="${insumo.unidad.abreviatura}">kg</span>
+                                                </p>
+                                                <input type="hidden" name="idInsumo" th:value="${insumo.idInsumo}">
+                                                <input type="hidden" name="tipoMovimiento" value="ENTRADA">
+                                                <div class="mb-3">
+                                                    <label class="form-label" th:for="|cantidadAgregar-${insumo.idInsumo}|" th:text="#{movement.form.quantity}">Cantidad</label>
+                                                    <input class="form-control" type="number" min="0.001" step="0.001" name="cantidad" th:id="|cantidadAgregar-${insumo.idInsumo}|" required>
+                                                </div>
+                                                <div>
+                                                    <label class="form-label" th:for="|observacionAgregar-${insumo.idInsumo}|" th:text="#{movement.form.observation}">Observación (opcional)</label>
+                                                    <textarea class="form-control" name="observacion" maxlength="255" rows="2" th:id="|observacionAgregar-${insumo.idInsumo}|"></textarea>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button class="btn btn-pc-primary" type="submit" th:text="#{movement.modal.add.confirm}">Agregar</button>
+                                                <button class="btn btn-pc-light" type="button" data-bs-dismiss="modal" th:text="#{form.cancel}">Cancelar</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                            <div th:if="${insumo.activo}" class="modal fade" th:id="|modalRetirar-${insumo.idInsumo}|" tabindex="-1" aria-hidden="true">
+                                <div class="modal-dialog modal-dialog-centered">
+                                    <div class="modal-content">
+                                        <form method="post" th:action="@{/admin/inventario/movimientos/registrar-rapido}">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title" th:text="#{movement.modal.remove.title}">Retirar existencias</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" th:attr="aria-label=#{accessibility.close}"></button>
+                                            </div>
+                                            <div class="modal-body text-start">
+                                                <p class="fw-semibold" th:text="|${insumo.nombre} (${insumo.unidad.abreviatura})|">Café (kg)</p>
+                                                <p class="text-muted"><span th:text="#{movement.modal.currentStock}">Existencia actual:</span>
+                                                    <span th:text="${#numbers.formatDecimal(insumo.cantidadDisponible, 1, 'COMMA', 3, 'POINT')}">2,005</span>
+                                                    <span th:text="${insumo.unidad.abreviatura}">kg</span>
+                                                </p>
+                                                <input type="hidden" name="idInsumo" th:value="${insumo.idInsumo}">
+                                                <input type="hidden" name="tipoMovimiento" value="CONSUMO">
+                                                <div class="mb-3">
+                                                    <label class="form-label" th:for="|cantidadRetirar-${insumo.idInsumo}|" th:text="#{movement.form.quantity}">Cantidad</label>
+                                                    <input class="form-control" type="number" min="0.001" step="0.001" name="cantidad" th:id="|cantidadRetirar-${insumo.idInsumo}|" required>
+                                                </div>
+                                                <div>
+                                                    <label class="form-label" th:for="|observacionRetirar-${insumo.idInsumo}|" th:text="#{movement.form.observation}">Observación (opcional)</label>
+                                                    <textarea class="form-control" name="observacion" maxlength="255" rows="2" th:id="|observacionRetirar-${insumo.idInsumo}|"></textarea>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button class="btn btn-pc-primary" type="submit" th:text="#{movement.modal.remove.confirm}">Retirar</button>
+                                                <button class="btn btn-pc-light" type="button" data-bs-dismiss="modal" th:text="#{form.cancel}">Cancelar</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="pc-empty" th:if="${insumos.isEmpty()}" th:text="#{inventory.empty}">Todavía no hay insumos registrados.</div>
+            <section th:replace="~{fragments/nav :: confirmarEliminar(@{/admin/inventario/eliminar}, 'idInsumo', #{inventory.action.delete}, #{inventory.delete.confirm})}"></section>
         </main>
     </div>
 </div>
 </body>
 </html>
+

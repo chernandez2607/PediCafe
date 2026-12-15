@@ -139,3 +139,18 @@ FROM categoria c
 JOIN producto p ON p.idCategoria = c.idCategoria
 WHERE c.nombre IN ('Cafés calientes', 'Bebidas frías', 'Tés e infusiones', 'Repostería', 'Postres')
 ORDER BY c.nombre, p.nombre;
+
+
+INSERT INTO unidad_medida (nombre, abreviatura, estado)
+VALUES
+    ('Kilogramo', 'kg', 'Activo'),
+    ('Gramo', 'g', 'Activo'),
+    ('Litro', 'L', 'Activo'),
+    ('Mililitro', 'mL', 'Activo'),
+    ('Unidad', 'und', 'Activo'),
+    ('Paquete', 'paq', 'Activo'),
+    ('Caja', 'cj', 'Activo'),
+    ('Bolsa', 'bol', 'Activo'),
+    ('Botella', 'bot', 'Activo'),
+    ('Lata', 'lat', 'Activo'),
+    ('Docena', 'doc', 'Activo');

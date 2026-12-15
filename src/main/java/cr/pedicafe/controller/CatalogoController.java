@@ -13,6 +13,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
@@ -25,11 +26,27 @@ public class CatalogoController {
     private final MessageSource messageSource;
 
     @GetMapping({"/", "/menu"})
-    public String menu(Model model) {
-        List<Producto> productos = productoService.getProductosActivos();
+    public String menu(@RequestParam(required = false) String nombre,
+                       @RequestParam(required = false) Integer idCategoria,
+                       Model model) {
+        List<Producto> productos;
+        String nombreBuscado = nombre == null ? "" : nombre.trim();
+        if (nombreBuscado.isEmpty() && idCategoria != null) {
+            productos = productoService.getProductosPorCategoria(idCategoria);
+            model.addAttribute("idCategoriaActual", idCategoria);
+        } else if (!nombreBuscado.isEmpty() && idCategoria != null) {
+            productos = productoService.getProductosPorNombreExactoYCategoria(
+                    nombreBuscado, idCategoria);
+            model.addAttribute("idCategoriaActual", idCategoria);
+        } else if (!nombreBuscado.isEmpty()) {
+            productos = productoService.getProductosPorNombreExacto(nombreBuscado);
+        } else {
+            productos = productoService.getProductosActivos();
+        }
         prepararImagenes(productos);
         model.addAttribute("productos", productos);
         model.addAttribute("categorias", categoriaService.getCategoriasActivas());
+        model.addAttribute("nombreActual", nombreBuscado);
         return "menu";
     }
 
@@ -40,6 +57,7 @@ public class CatalogoController {
         model.addAttribute("productos", productos);
         model.addAttribute("categorias", categoriaService.getCategoriasActivas());
         model.addAttribute("idCategoriaActual", idCategoria);
+        model.addAttribute("nombreActual", "");
         return "menu";
     }
 

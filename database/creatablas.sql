@@ -259,3 +259,41 @@ CREATE TABLE configuracionSistema (
     CONSTRAINT fkConfiguracionUsuario FOREIGN KEY (idUsuarioModifica)
         REFERENCES usuario (idUsuario) ON DELETE RESTRICT ON UPDATE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+SELECT id_usuario, nombre, correo, estado
+FROM usuario
+WHERE correo = 'cajero@pedicafe.com';
+
+
+
+CREATE TABLE unidad_medida (
+    id_unidad INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(50) NOT NULL,
+    abreviatura VARCHAR(10) NOT NULL,
+    estado VARCHAR(20) NOT NULL DEFAULT 'Activo',
+
+    CONSTRAINT uq_unidad_nombre UNIQUE (nombre),
+    CONSTRAINT uq_unidad_abreviatura UNIQUE (abreviatura)
+);
+
+
+-- 1. Agregar la llave foránea como columna
+ALTER TABLE insumo
+ADD COLUMN idUnidad INT NOT NULL AFTER nombre;
+
+-- 2. Crear la relación con unidad_medida
+ALTER TABLE insumo
+ADD CONSTRAINT fk_insumo_unidad_medida
+FOREIGN KEY (idUnidad)
+REFERENCES unidad_medida(id_unidad)
+ON UPDATE CASCADE
+ON DELETE RESTRICT;
+
+-- 3. Eliminar la antigua columna de texto
+ALTER TABLE insumo
+DROP COLUMN unidadMedida;
+
+
+ALTER TABLE movimientoInventario
+ADD COLUMN sentidoAjuste VARCHAR(12) NULL
+AFTER tipoMovimiento;

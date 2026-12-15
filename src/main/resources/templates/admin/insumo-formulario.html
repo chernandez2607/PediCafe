@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/nav :: head(#{page.inventoryForm.title})}"></head>
+<body>
+<div class="pc-app">
+    <aside th:replace="~{fragments/nav :: sidebar('inventario')}"></aside>
+    <div class="pc-main">
+        <header th:replace="~{fragments/nav :: pageHeader(#{header.admin}, insumo.idInsumo == null ? #{header.inventoryCreate.title} : #{header.inventoryEdit.title}, #{header.inventory.subtitle})}"></header>
+        <main class="pc-content">
+            <a class="pc-back-link" th:href="@{/admin/inventario}"><span aria-hidden="true">←</span> <span th:text="#{form.inventory.back}">Volver al inventario</span></a>
+            <div th:replace="~{fragments/nav :: formError}"></div>
+            <form class="pc-form-card" method="post" th:action="@{/admin/inventario/guardar}" th:object="${insumo}">
+                <input type="hidden" th:field="*{idInsumo}">
+                <div class="mb-3">
+                    <label class="form-label pc-form-label" for="nombre" th:text="#{inventory.form.name}">Nombre</label>
+                    <input class="form-control pc-form-control" id="nombre" th:field="*{nombre}" maxlength="100" autocomplete="off" required>
+                    <div class="pc-field-error" th:errors="*{nombre}"></div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label pc-form-label" for="unidad" th:text="#{inventory.form.unit}">Unidad de medida</label>
+                    <select class="form-select pc-form-control" id="unidad" name="idUnidad" required>
+                        <option value="" th:text="#{inventory.form.unit.choose}">Seleccione una unidad</option>
+                        <option th:each="unidad : ${unidades}" th:value="${unidad.idUnidad}"
+                                th:selected="${insumo.unidad != null and insumo.unidad.idUnidad == unidad.idUnidad}"
+                                th:text="|${unidad.nombre} (${unidad.abreviatura}) - ${unidad.estado}|">Gramo (g) - Activo</option>
+                    </select>
+                    <div class="pc-field-error" th:errors="*{unidad}"></div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label pc-form-label" for="cantidadDisponible" th:text="#{inventory.form.quantity}">Cantidad disponible</label>
+                    <input class="form-control pc-form-control" type="number" id="cantidadDisponible" th:field="*{cantidadDisponible}" min="0" step="0.001" required>
+                    <div class="pc-field-error" th:errors="*{cantidadDisponible}"></div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label pc-form-label" for="stockMinimo" th:text="#{inventory.form.minimum}">Stock mínimo</label>
+                    <input class="form-control pc-form-control" type="number" id="stockMinimo" th:field="*{stockMinimo}" min="0" step="0.001" required>
+                    <div class="pc-field-error" th:errors="*{stockMinimo}"></div>
+                </div>
+                <div class="pc-form-actions">
+                    <button class="btn btn-pc-primary" type="submit" th:text="#{inventory.form.save}">Guardar insumo</button>
+                    <a class="btn btn-pc-light" th:href="@{/admin/inventario}" th:text="#{form.cancel}">Cancelar</a>
+                </div>
+            </form>
+        </main>
+    </div>
+</div>
+</body>
+</html>

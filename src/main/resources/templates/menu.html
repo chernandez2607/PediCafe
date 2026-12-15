@@ -21,6 +21,28 @@
                    th:text="${categoria.nombre}">Categoría</a>
             </nav>
 
+            <form class="pc-form-card mb-4" method="get" th:action="@{/menu}">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-6">
+                        <label class="form-label pc-form-label" for="nombreProducto" th:text="#{menu.search.exact}">Nombre exacto</label>
+                        <input class="form-control pc-form-control" id="nombreProducto" name="nombre"
+                               type="text" th:value="${nombreActual}" maxlength="100">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label pc-form-label" for="categoriaProducto" th:text="#{menu.category}">Categoría</label>
+                        <select class="form-select pc-form-control" id="categoriaProducto" name="idCategoria">
+                            <option value="" th:text="#{menu.all}">Todas</option>
+                            <option th:each="categoria : ${categorias}" th:value="${categoria.idCategoria}"
+                                    th:selected="${idCategoriaActual != null and idCategoriaActual == categoria.idCategoria}"
+                                    th:text="${categoria.nombre}">Categoría</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button class="btn btn-pc-primary w-100" type="submit" th:text="#{menu.search.button}">Buscar</button>
+                    </div>
+                </div>
+            </form>
+
             <div class="row g-3 g-xl-4" th:if="${!productos.isEmpty()}">
                 <div class="col-12 col-sm-6 col-xl-4" th:each="producto : ${productos}">
                     <article class="pc-product-card">

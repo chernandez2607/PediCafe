@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es"
+      th:lang="${#locale.language}"
+      xmlns:th="http://www.thymeleaf.org">
+
+    <head th:replace="~{fragments/nav :: head(#{gestion.titulo})}">
+    </head>
+
+    <body>
+
+        <div class="pc-app">
+
+            <!-- Menú lateral -->
+            <aside th:replace="~{fragments/nav :: sidebar('gestion')}">
+            </aside>
+
+            <div class="pc-main">
+
+                <!-- Encabezado -->
+                <header th:replace="~{fragments/nav :: pageHeader(#{header.admin}, #{gestion.titulo}, #{gestion.desc})}">
+                </header>
+
+                <main class="pc-content">
+
+                    <!-- Formulario de búsqueda y filtros -->
+                    <form class="bg-white border rounded-3 p-3 mb-4"
+                          th:action="@{/admin/pedidos}"
+                          method="get">
+
+                        <div class="row g-3 align-items-end small">
+
+                            <!-- Buscador -->
+                            <label class="col-12 col-xl-4">
+
+                                <span th:text="#{gestion.buscar}"></span>
+
+                                <input class="form-control mt-1"
+                                       type="search"
+                                       name="q"
+                                       maxlength="100"
+                                       th:value="${q}"
+                                       th:placeholder="#{gestion.texto}">
+
+                            </label>
+
+                            <!-- Filtro por estado -->
+                            <label class="col-sm-6 col-xl-2">
+
+                                <span th:text="#{order.status}"></span>
+
+                                <select class="form-select mt-1"
+                                        name="estado">
+
+                                    <option value=""
+                                            th:text="#{gestion.todos}">
+                                    </option>
+
+                                    <option th:each="e : ${estados}"
+                                            th:value="${e}"
+                                            th:selected="${estado == e}"
+                                            th:text="${#messages.msg('order.status.' + e)}">
+                                    </option>
+
+                                </select>
+
+                            </label>
+
+                            <!-- Filtro por modalidad -->
+                            <label class="col-sm-6 col-xl-2">
+
+                                <span th:text="#{gestion.tipo}"></span>
+
+                                <select class="form-select mt-1"
+                                        name="tipo">
+
+                                    <option value=""
+                                            th:text="#{gestion.todos}">
+                                    </option>
+
+                                    <option th:each="t : ${tipos}"
+                                            th:value="${t}"
+                                            th:selected="${tipo == t}"
+                                            th:text="${#messages.msg('gestion.' + t)}">
+                                    </option>
+
+                                </select>
+
+                            </label>
+
+                            <!-- Fecha inicial -->
+                            <label class="col-sm-6 col-xl-2">
+
+                                <span th:text="#{gestion.desde}"></span>
+
+                                <input type="date"
+                                       class="form-control mt-1"
+                                       name="desde"
+                                       th:value="${desde}">
+
+                            </label>
+
+                            <!-- Fecha final -->
+                            <label class="col-sm-6 col-xl-2">
+
+                                <span th:text="#{gestion.hasta}"></span>
+
+                                <input type="date"
+                                       class="form-control mt-1"
+                                       name="hasta"
+                                       th:value="${hasta}">
+
+                            </label>
+
+                        </div>
+
+                        <!-- Botones de búsqueda -->
+                        <div class="mt-3 d-flex gap-2">
+
+                            <button type="submit"
+                                    class="btn btn-pc-primary"
+                                    th:text="#{gestion.buscar}">
+                            </button>
+
+                            <a class="btn btn-pc-light"
+                               th:href="@{/admin/pedidos}"
+                               th:text="#{gestion.limpiar}">
+                            </a>
+
+                        </div>
+
+                    </form>
+
+                    <!-- Mensajes de validación -->
+                    <p class="alert alert-warning"
+                       role="alert"
+                       th:if="${errorFiltro != null}"
+                       th:text="${#messages.msg(errorFiltro)}">
+                    </p>
+
+                    <!-- Resultados de la consulta -->
+                    <section th:if="${resultado != null}">
+
+                        <!-- Cantidad de pedidos encontrados -->
+                        <h2 class="h6 mb-3">
+
+                            <span th:text="#{gestion.cantidad}"></span>
+                            ·
+                            <span th:text="${resultado.totalElements}">
+                            </span>
+
+                        </h2>
+
+                        <!-- Mensaje cuando no existen resultados -->
+                        <p th:if="${resultado.empty}"
+                           th:text="#{gestion.vacio}">
+                        </p>
+
+                        <!-- Tabla de pedidos -->
+                        <div class="pc-table-wrap"
+                             th:unless="${resultado.empty}">
+
+                            <div class="table-responsive">
+
+                                <table class="table pc-table table-striped">
+
+                                    <thead>
+
+                                        <tr>
+
+                                            <th th:text="#{order.number}">
+                                            </th>
+
+                                            <th th:text="#{gestion.cliente}">
+                                            </th>
+
+                                            <th th:text="#{order.date}">
+                                            </th>
+
+                                            <th th:text="#{order.status}">
+                                            </th>
+
+                                            <th th:text="#{gestion.pago}">
+                                            </th>
+
+                                            <th th:text="#{cart.total}">
+                                            </th>
+
+                                            <th></th>
+
+                                        </tr>
+
+                                    </thead>
+
+                                    <tbody>
+
+                                        <tr th:each="fila : ${resultado.content}"
+                                            th:with="p=${fila.pedido}">
+
+                                            <!-- Número y modalidad -->
+                                            <td>
+
+                                                <strong th:text="${p.numeroPedido}">
+                                                </strong>
+
+                                                <br>
+
+                                                <small th:text="${#messages.msg('gestion.' + p.tipoPedido)}">
+                                                </small>
+
+                                            </td>
+
+                                            <!-- Nombre del cliente -->
+                                            <td th:text="${fila.cliente} ?: #{gestion.sinCliente}">
+                                            </td>
+
+                                            <!-- Fecha del pedido -->
+                                            <td th:text="${#temporals.format(p.fechaPedido, 'dd/MM/yyyy HH:mm')}">
+                                            </td>
+
+                                            <!-- Estado actual -->
+                                            <td>
+
+                                                <span class="pc-role-badge"
+                                                      th:text="${#messages.msg('order.status.' + p.estadoActual)}">
+                                                </span>
+
+                                            </td>
+
+                                            <!-- Estado del pago -->
+                                            <td th:text="${fila.pago == null
+                                                ? #messages.msg('gestion.sinPago')
+                                                : #messages.msgOrNull('gestion.' + fila.pago) ?: fila.pago}">
+                                            </td>
+
+                                            <!-- Total en colones -->
+                                            <td class="text-nowrap"
+                                                th:text="|₡${#numbers.formatDecimal(p.total, 1, 'POINT', 2, 'COMMA')}|">
+                                            </td>
+
+                                            <!-- Botón para consultar el detalle -->
+                                            <td>
+
+                                                <a class="btn btn-pc-light text-nowrap"
+                                                   th:href="@{/admin/pedidos/{id}(id=${p.idPedido},q=${q},estado=${estado},tipo=${tipo},desde=${desde},hasta=${hasta},pagina=${resultado.number})}"
+                                                   th:text="#{order.view}">
+                                                </a>
+
+                                            </td>
+
+                                        </tr>
+
+                                    </tbody>
+
+                                </table>
+
+                            </div>
+
+                        </div>
+
+                        <!-- Paginación -->
+                        <nav class="mt-3 d-flex gap-3 align-items-center">
+
+                            <a th:if="${resultado.hasPrevious()}"
+                               th:href="@{/admin/pedidos(q=${q},estado=${estado},tipo=${tipo},desde=${desde},hasta=${hasta},pagina=${resultado.number - 1})}"
+                               th:text="#{gestion.anterior}">
+                            </a>
+
+                            <span th:unless="${resultado.empty}"
+                                  th:text="|${resultado.number + 1} / ${resultado.totalPages}|">
+                            </span>
+
+                            <a th:if="${resultado.hasNext()}"
+                               th:href="@{/admin/pedidos(q=${q},estado=${estado},tipo=${tipo},desde=${desde},hasta=${hasta},pagina=${resultado.number + 1})}"
+                               th:text="#{gestion.siguiente}">
+                            </a>
+
+                        </nav>
+
+                    </section>
+
+                </main>
+
+            </div>
+
+        </div>
+
+    </body>
+
+</html>

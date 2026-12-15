@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/nav :: head(#{recipe.detail.page.title})}"></head>
+<body>
+<div class="pc-app">
+    <aside th:replace="~{fragments/nav :: sidebar('recetas')}"></aside>
+    <div class="pc-main">
+        <header th:replace="~{fragments/nav :: pageHeader(#{header.admin}, #{recipe.detail.header.title}, receta.producto.nombre)}"></header>
+        <main class="pc-content">
+            <a class="pc-back-link" th:href="@{/admin/recetas}" th:text="#{recipe.back.list}">Volver a recetas</a>
+            <div class="pc-content-heading">
+                <div>
+                    <h2 th:text="${receta.producto.nombre}">Producto</h2>
+                    <p th:text="${receta.activo ? #messages.msg('recipe.status.active') : #messages.msg('recipe.status.inactive')}">Activa</p>
+                </div>
+            </div>
+            <th:block th:replace="~{fragments/nav :: flashMessages}"></th:block>
+            <section class="pc-form-card mb-4">
+                <h3 class="h5 mb-3" th:text="#{recipe.ingredient.add.heading}">Agregar ingrediente</h3>
+                <form method="post" th:action="@{/admin/recetas/{id}/ingredientes(id=${receta.idReceta})}" th:object="${detalleReceta}">
+                    <div class="row g-3 align-items-end">
+                        <div class="col-lg-6">
+                            <label class="form-label pc-form-label" for="idInsumo" th:text="#{recipe.form.ingredient}">Insumo</label>
+                            <select class="form-select pc-form-control" id="idInsumo" name="idInsumo" required>
+                                <option value="" th:text="#{recipe.form.ingredient.choose}">Seleccione un insumo</option>
+                                <option th:each="insumo : ${insumos}" th:value="${insumo.idInsumo}"
+                                        th:text="|${insumo.nombre} (${insumo.unidad.abreviatura})|">Insumo (kg)</option>
+                            </select>
+                        </div>
+                        <div class="col-lg-4">
+                            <label class="form-label pc-form-label" for="cantidadRequerida" th:text="#{recipe.form.quantity}">Cantidad requerida</label>
+                            <input class="form-control pc-form-control" type="number" id="cantidadRequerida" th:field="*{cantidadRequerida}" min="0.001" step="0.001" required>
+                        </div>
+                        <div class="col-lg-2">
+                            <button class="btn btn-pc-primary w-100" type="submit" th:text="#{recipe.ingredient.add}">Agregar</button>
+                        </div>
+                    </div>
+                </form>
+            </section>
+            <div class="pc-table-wrap table-responsive" th:if="${!detalles.isEmpty()}">
+                <table class="table table-striped pc-table">
+                    <thead>
+                    <tr>
+                        <th th:text="#{recipe.column.ingredient}">Insumo</th>
+                        <th th:text="#{recipe.column.unit}">Unidad</th>
+                        <th th:text="#{recipe.column.required}">Cantidad por producto</th>
+                        <th class="text-end" th:text="#{recipe.column.actions}">Acciones</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="detalle : ${detalles}">
+                        <td class="fw-semibold" th:text="${detalle.insumo.nombre}">Insumo</td>
+                        <td th:text="|${detalle.insumo.unidad.nombre} (${detalle.insumo.unidad.abreviatura})|">Unidad</td>
+                        <td>
+                            <form class="d-flex gap-2" method="post"
+                                  th:action="@{/admin/recetas/{id}/ingredientes/{detalleId}/actualizar(id=${receta.idReceta},detalleId=${detalle.idDetalleReceta})}">
+                                <input class="form-control form-control-sm" type="number" name="cantidadRequerida"
+                                       min="0.001" step="0.001" th:value="${detalle.cantidadRequerida}" required>
+                                <button class="btn btn-pc-light btn-sm" type="submit" th:text="#{recipe.action.update}">Actualizar</button>
+                            </form>
+                        </td>
+                        <td class="text-end">
+                            <form method="post" th:action="@{/admin/recetas/{id}/ingredientes/{detalleId}/retirar(id=${receta.idReceta},detalleId=${detalle.idDetalleReceta})}">
+                                <button class="btn btn-outline-danger btn-sm" type="submit" th:text="#{recipe.action.remove}">Retirar</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="pc-empty" th:if="${detalles.isEmpty()}" th:text="#{recipe.ingredient.empty}">Esta receta todavía no tiene ingredientes.</div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

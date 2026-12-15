@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/nav :: head(#{movement.page.title})}"></head>
+<body>
+<div class="pc-app">
+    <aside th:replace="~{fragments/nav :: sidebar('inventario')}"></aside>
+    <div class="pc-main">
+        <header th:replace="~{fragments/nav :: pageHeader(#{header.admin}, #{movement.header.title}, #{movement.header.subtitle})}"></header>
+        <main class="pc-content">
+            <div class="pc-content-heading">
+                <div>
+                    <h2 th:text="#{movement.list.heading}">Movimientos de inventario</h2>
+                    <p th:text="#{movement.list.subtitle}">Consulta las entradas, salidas y consumos más recientes.</p>
+                </div>
+            </div>
+            <a class="pc-back-link" th:href="@{/admin/inventario}" th:text="#{movement.back.inventory}">Volver al inventario</a>
+            <th:block th:replace="~{fragments/nav :: flashMessages}"></th:block>
+            <div class="pc-table-wrap table-responsive" th:if="${!movimientos.isEmpty()}">
+                <table class="table table-striped pc-table">
+                    <thead>
+                    <tr>
+                        <th th:text="#{movement.column.date}">Fecha y hora</th>
+                        <th th:text="#{movement.column.ingredient}">Insumo</th>
+                        <th th:text="#{movement.column.type}">Tipo</th>
+                        <th th:text="#{movement.column.quantity}">Cantidad</th>
+                        <th th:text="#{movement.column.user}">Usuario</th>
+                        <th th:text="#{movement.column.order}">Pedido</th>
+                        <th th:text="#{movement.column.observation}">Observación</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="movimiento : ${movimientos}">
+                        <td th:text="${movimiento.fechaMovimiento}">2026-01-01T10:00</td>
+                        <td th:text="|${movimiento.insumo.nombre} (${movimiento.insumo.unidad.abreviatura})|">Café (kg)</td>
+                        <td th:text="${movimiento.tipoMovimiento}">ENTRADA</td>
+                        <td th:text="${#numbers.formatDecimal(movimiento.cantidad, 1, 'COMMA', 3, 'POINT')}">0,000</td>
+                        <td th:text="${movimiento.usuario != null ? movimiento.usuario.nombre : '-'}">-</td>
+                        <td th:text="${movimiento.pedido != null ? movimiento.pedido.numeroPedido : '-'}">-</td>
+                        <td th:text="${movimiento.observacion != null ? movimiento.observacion : '-'}">-</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="pc-empty" th:if="${movimientos.isEmpty()}" th:text="#{movement.empty}">Todavía no hay movimientos registrados.</div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

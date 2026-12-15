@@ -9,7 +9,10 @@
         <main class="pc-content">
             <div class="pc-content-heading">
                 <div><h2 th:text="#{user.list.heading}">Listado de usuarios</h2><p th:text="#{user.list.subtitle}">Asigna roles y activa o desactiva cuentas.</p></div>
-                <span class="pc-count" th:text="${#lists.size(usuarios)}">0</span>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="pc-count" th:text="${totalUsuarios}">0</span>
+                    <a class="btn btn-pc-accent" th:href="@{/admin/usuarios/nuevo}" th:text="#{user.create}">＋ Nuevo usuario</a>
+                </div>
             </div>
             <th:block th:replace="~{fragments/nav :: flashMessages}"></th:block>
             <div class="pc-table-wrap table-responsive" th:if="${!usuarios.isEmpty()}">
@@ -34,6 +37,11 @@
                         <td th:text="${u.fechaCreacion != null} ? ${#temporals.format(u.fechaCreacion, 'dd/MM/yyyy')} : '-'">01/01/2026</td>
                         <td><div class="pc-row-actions justify-content-end">
                             <a class="btn btn-pc-light btn-sm" th:href="@{/admin/usuarios/editar/{id}(id=${u.idUsuario})}" th:text="#{user.action.edit}">Editar</a>
+                            <!-- Activa o desactiva la cuenta del usuario -->
+                            <form method="post" th:action="@{/admin/usuarios/estado/{id}(id=${u.idUsuario})}">
+                                <button class="btn btn-outline-secondary btn-sm" type="submit"
+                                        th:text="${u.activo ? #messages.msg('user.action.deactivate') : #messages.msg('user.action.activate')}">Desactivar</button>
+                            </form>
                         </div></td>
                     </tr>
                     </tbody>

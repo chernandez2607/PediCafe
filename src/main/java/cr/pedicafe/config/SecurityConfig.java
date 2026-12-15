@@ -13,7 +13,33 @@ import org.springframework.security.web.SecurityFilterChain;
 @EnableWebSecurity
 public class SecurityConfig {
 
-    
+    // Rutas públicas: no requieren iniciar sesión
+    public static final String[] PUBLIC_URLS = {"/", "/menu", "/menu/**",
+        "/carrito", "/carrito/**",
+        "/login", "/registro", "/acceso-denegado", "/error",
+        "/css/**", "/js/**", "/img/**", "/webjars/**",
+        "/favicon.ico"};
+
+    // Rutas para el rol "CLIENTE": sus propios pedidos
+    public static final String[] CLIENTE_URLS = {"/pedidos/**"};
+
+    // Rutas para el rol "CAJERO": módulo de cobro
+    public static final String[] CAJERO_URLS = {"/caja/**", "/pagos/**"};
+
+    // Rutas para el rol "BARISTA": módulo de preparación
+    public static final String[] BARISTA_URLS = {"/barista/**"};
+
+    // Rutas para el rol "ADMINISTRADOR": usuarios, inventario, recetas y reportes
+    public static final String[] ADMIN_URLS = {"/admin/usuarios/**", "/admin/roles/**",
+        "/admin/productos/**", "/admin/categorias/**",
+        "/admin/unidades-medida/**",
+        "/admin/inventario/**", "/admin/recetas/**",
+        "/admin/reportes/**"};
+
+    // Rutas para todo el personal (administrador, barista y cajero)
+    public static final String[] PERSONAL_URLS = {"/admin", "/admin/**",
+        "/detalle-pedido/**"};
+
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
@@ -21,30 +47,18 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        // El orden importa: primero las rutas más específicas y al final las generales.
+        // Si un usuario escribe a mano una ruta que no le corresponde,
+        // se le envía a la página de acceso denegado.
         http
-            .authorizeHttpRequests(auth -> auth
-                // Públicas
-                .requestMatchers("/", "/menu", "/menu/**",
-                        "/carrito", "/carrito/**",
-                        "/login", "/registro", "/acceso-denegado", "/error",
-                        "/css/**", "/js/**", "/img/**", "/webjars/**",
-                        "/favicon.ico").permitAll()
-                // Pedidos: solo clientes
-                .requestMatchers("/pedidos/**").hasRole(Rol.CLIENTE)
-                // Solo administrador
-                .requestMatchers("/admin/usuarios/**", "/admin/roles/**",
-                        "/admin/productos/**", "/admin/categorias/**")
-                    .hasRole(Rol.ADMINISTRADOR)
-                // Inventario y recetas
-                .requestMatchers("/admin/inventario/**", "/admin/recetas/**")
-                    .hasAnyRole(Rol.ADMINISTRADOR, Rol.BARISTA)
-                // Reportes
-                .requestMatchers("/admin/reportes/**")
-                    .hasAnyRole(Rol.ADMINISTRADOR, Rol.CAJERO)
-                //  todo el personal
-                .requestMatchers("/admin", "/admin/**")
-                    .hasAnyRole(Rol.ADMINISTRADOR, Rol.BARISTA, Rol.CAJERO)
-                // solo con sesión iniciada
+            .authorizeHttpRequests(request -> request
+                .requestMatchers(PUBLIC_URLS).permitAll()
+                .requestMatchers(CLIENTE_URLS).hasRole(Rol.CLIENTE)
+                .requestMatchers(CAJERO_URLS).hasAnyRole(Rol.CAJERO, Rol.ADMINISTRADOR)
+                .requestMatchers(BARISTA_URLS).hasAnyRole(Rol.BARISTA, Rol.ADMINISTRADOR)
+                .requestMatchers(ADMIN_URLS).hasRole(Rol.ADMINISTRADOR)
+                .requestMatchers(PERSONAL_URLS).hasAnyRole(Rol.ADMINISTRADOR, Rol.BARISTA, Rol.CAJERO)
+                // Cualquier otra ruta (perfil, redirigir...) solo con sesión iniciada
                 .anyRequest().authenticated()
             )
             .formLogin(form -> form
@@ -59,6 +73,8 @@ public class SecurityConfig {
             .logout(logout -> logout
                 .logoutUrl("/logout")
                 .logoutSuccessUrl("/login?salir")
+                .invalidateHttpSession(true)
+                .deleteCookies("JSESSIONID")
                 .permitAll()
             )
             .exceptionHandling(ex -> ex

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/nav :: head(#{page.units.title})}"></head>
+<body>
+<div class="pc-app">
+    <aside th:replace="~{fragments/nav :: sidebar('unidades')}"></aside>
+    <div class="pc-main">
+        <header th:replace="~{fragments/nav :: pageHeader(#{header.admin}, #{header.units.title}, #{header.units.subtitle})}"></header>
+        <main class="pc-content">
+            <div class="pc-content-heading">
+                <div>
+                    <h2 th:text="#{units.list.heading}">Unidades de medida</h2>
+                    <p th:text="#{units.list.subtitle}">Administra las unidades disponibles para inventario.</p>
+                </div>
+                <a class="btn btn-pc-accent" th:href="@{/admin/unidades-medida/nueva}" th:text="#{units.create}">＋ Nueva unidad</a>
+            </div>
+            <th:block th:replace="~{fragments/nav :: flashMessages}"></th:block>
+            <div class="pc-table-wrap table-responsive" th:if="${!unidades.isEmpty()}">
+                <table class="table table-striped pc-table">
+                    <thead>
+                    <tr>
+                        <th th:text="#{units.column.name}">Nombre</th>
+                        <th th:text="#{units.column.abbreviation}">Abreviatura</th>
+                        <th th:text="#{units.column.status}">Estado</th>
+                        <th class="text-end" th:text="#{units.column.actions}">Acciones</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="unidad : ${unidades}">
+                        <td class="fw-semibold" th:text="${unidad.nombre}">Kilogramo</td>
+                        <td th:text="${unidad.abreviatura}">kg</td>
+                        <td>
+                            <span class="pc-status" th:classappend="${unidad.estado != 'Activo'} ? ' inactive' : ''"
+                                  th:text="${unidad.estado == 'Activo' ? #messages.msg('unit.status.active') : #messages.msg('unit.status.inactive')}">Activo</span>
+                        </td>
+                        <td>
+                            <div class="pc-row-actions justify-content-end">
+                                <a class="btn btn-pc-light btn-sm"
+                                   th:href="@{/admin/unidades-medida/editar/{id}(id=${unidad.idUnidad})}"
+                                   th:text="#{unit.action.edit}">Editar</a>
+                                <form th:if="${unidad.estado == 'Activo'}" method="post"
+                                      th:action="@{/admin/unidades-medida/desactivar/{id}(id=${unidad.idUnidad})}">
+                                    <button class="btn btn-outline-secondary btn-sm" type="submit"
+                                            th:text="#{unit.action.deactivate}">Desactivar</button>
+                                </form>
+                                <form th:if="${unidad.estado != 'Activo'}" method="post"
+                                      th:action="@{/admin/unidades-medida/activar/{id}(id=${unidad.idUnidad})}">
+                                    <button class="btn btn-outline-secondary btn-sm" type="submit"
+                                            th:text="#{unit.action.activate}">Activar</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="pc-empty" th:if="${unidades.isEmpty()}" th:text="#{units.empty}">No hay unidades de medida registradas.</div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

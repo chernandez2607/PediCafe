@@ -8,10 +8,95 @@
         <header th:replace="~{fragments/nav :: pageHeader(#{header.admin}, #{header.reports.title}, #{header.reports.subtitle})}"></header>
         <main class="pc-content">
             <a class="pc-back-link" th:href="@{/admin}"><span aria-hidden="true">←</span> <span th:text="#{panel.back}">Volver al panel</span></a>
-            <!-- Vista navegable lo demas se completa en el avance 3 -->
-            <div class="pc-empty">
-                <p class="fw-semibold" th:text="#{reports.pending.title}">Reportes de ventas</p>
-                <p th:text="#{reports.pending.text}">Disponible en el Avance 3.</p>
+
+            <!-- Filtro por rango de fechas -->
+            <form class="bg-white border rounded-3 p-3 mb-4" method="get" th:action="@{/admin/reportes}">
+                <div class="row g-3 align-items-end small">
+                    <label class="col-sm-6 col-xl-3">
+                        <span th:text="#{reports.filter.from}">Desde</span>
+                        <input class="form-control mt-1" type="date" name="desde" th:value="${desde}" required>
+                    </label>
+                    <label class="col-sm-6 col-xl-3">
+                        <span th:text="#{reports.filter.to}">Hasta</span>
+                        <input class="form-control mt-1" type="date" name="hasta" th:value="${hasta}" required>
+                    </label>
+                    <div class="col-sm-12 col-xl-3">
+                        <button class="btn btn-pc-primary w-100" type="submit" th:text="#{reports.filter.apply}">Consultar</button>
+                    </div>
+                </div>
+                <p class="text-secondary small mt-2 mb-0" th:text="#{reports.filter.note}">No se incluyen los pedidos cancelados.</p>
+            </form>
+
+            <div th:replace="~{fragments/nav :: formError}"></div>
+
+            <!-- Indicadores: cantidad de pedidos y total vendido -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <div class="bg-white border rounded-3 p-3 h-100">
+                        <p class="text-secondary small mb-1" th:text="#{reports.orders.count}">Cantidad de pedidos</p>
+                        <p class="h3 fw-bold mb-0" th:text="${cantidadPedidos}">0</p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="bg-white border rounded-3 p-3 h-100">
+                        <p class="text-secondary small mb-1" th:text="#{reports.total.sold}">Total vendido</p>
+                        <p class="h3 fw-bold mb-0" th:text="|₡${#numbers.formatDecimal(totalVendido, 1, 'POINT', 2, 'COMMA')}|">₡0.00</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top 5 de productos más vendidos -->
+            <div class="pc-content-heading">
+                <div><h2 th:text="#{reports.top.title}">Top 5 de productos más vendidos</h2></div>
+            </div>
+            <div class="pc-table-wrap table-responsive mb-4" th:if="${!topProductos.isEmpty()}">
+                <table class="table table-striped pc-table">
+                    <thead>
+                    <tr>
+                        <th>#</th>
+                        <th th:text="#{reports.column.product}">Producto</th>
+                        <th class="text-end" th:text="#{reports.column.quantity}">Cantidad vendida</th>
+                        <th class="text-end" th:text="#{reports.column.amount}">Monto</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="p, stat : ${topProductos}">
+                        <td th:text="${stat.count}">1</td>
+                        <td class="fw-semibold" th:text="${p.nombre}">Producto</td>
+                        <td class="text-end" th:text="${p.cantidad}">0</td>
+                        <td class="text-end" th:text="|₡${#numbers.formatDecimal(p.monto, 1, 'POINT', 2, 'COMMA')}|">₡0.00</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="pc-empty mb-4" th:if="${topProductos.isEmpty()}" th:text="#{reports.empty}">No hay ventas en el rango seleccionado.</div>
+
+            <!-- Pedidos incluidos en el reporte -->
+            <div class="pc-content-heading">
+                <div><h2 th:text="#{reports.orders.title}">Pedidos del período</h2></div>
+                <span class="pc-count" th:text="${cantidadPedidos}">0</span>
+            </div>
+            <div class="pc-table-wrap table-responsive" th:if="${!pedidos.isEmpty()}">
+                <table class="table table-striped pc-table">
+                    <thead>
+                    <tr>
+                        <th th:text="#{reports.column.number}">Número</th>
+                        <th th:text="#{reports.column.date}">Fecha</th>
+                        <th th:text="#{gestion.tipo}">Tipo</th>
+                        <th th:text="#{order.status}">Estado</th>
+                        <th class="text-end" th:text="#{reports.column.total}">Total</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="p : ${pedidos}">
+                        <td class="fw-semibold" th:text="${p.numeroPedido}">PC-000</td>
+                        <td th:text="${#temporals.format(p.fechaPedido, 'dd/MM/yyyy HH:mm')}">01/01/2026</td>
+                        <td th:text="${p.tipoPedido}">ONLINE</td>
+                        <td th:text="${#messages.msg('order.status.' + p.estadoActual)}">Recibido</td>
+                        <td class="text-end" th:text="|₡${#numbers.formatDecimal(p.total, 1, 'POINT', 2, 'COMMA')}|">₡0.00</td>
+                    </tr>
+                    </tbody>
+                </table>
             </div>
         </main>
     </div>

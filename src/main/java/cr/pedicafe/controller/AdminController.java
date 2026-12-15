@@ -15,18 +15,5 @@ public class AdminController {
         return "admin/panel";
     }
 
-    @GetMapping("/inventario")
-    public String inventario() {
-        return "admin/inventario";
-    }
-
-    @GetMapping("/recetas")
-    public String recetas() {
-        return "admin/recetas";
-    }
-
-    @GetMapping("/reportes")
-    public String reportes() {
-        return "admin/reportes";
-    }
+    // Los reportes se movieron a ReporteController (/admin/reportes)
 }
