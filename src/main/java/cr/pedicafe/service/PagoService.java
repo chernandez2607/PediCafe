@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import cr.pedicafe.repository.UsuarioRepository;
 
 @Service
 public class PagoService {
@@ -16,13 +17,18 @@ public class PagoService {
     private final PagoRepository pagoRepository;
     private final PedidoRepository pedidoRepository;
     private final InventarioPedidoService inventarioPedidoService;
+    private final UsuarioRepository usuarioRepository;
 
-    public PagoService(PagoRepository pagoRepository,
+    public PagoService(
+            PagoRepository pagoRepository,
             PedidoRepository pedidoRepository,
-            InventarioPedidoService inventarioPedidoService) {
+            InventarioPedidoService inventarioPedidoService,
+            UsuarioRepository usuarioRepository) {
+
         this.pagoRepository = pagoRepository;
         this.pedidoRepository = pedidoRepository;
         this.inventarioPedidoService = inventarioPedidoService;
+        this.usuarioRepository = usuarioRepository;
     }
 
     @Transactional(readOnly = true)
@@ -92,6 +98,12 @@ public class PagoService {
         if (idPago == null || idUsuarioRegistra == null) {
             throw new IllegalArgumentException(
                     "Los datos del pago son obligatorios");
+        }
+
+        if (!usuarioRepository.existsById(idUsuarioRegistra)) {
+            throw new IllegalArgumentException(
+                    "El usuario ingresado no existe. Verifique el ID e inténtelo nuevamente."
+            );
         }
 
         Pago pago = pagoRepository.findById(idPago)

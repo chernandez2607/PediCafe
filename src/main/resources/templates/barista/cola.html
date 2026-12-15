@@ -1,128 +1,195 @@
+
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-    <head>
-        <meta charset="UTF-8">
-        <title>Cola de pedidos - PediCafé</title>
-    <a th:href="@{/barista/validar-retiro}"
-       class="btn btn-primary mb-3">
-        Validar código de retiro
-    </a>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-          rel="stylesheet">
-</head>
-<body>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
 
-    <div class="container mt-5">
+    <head th:replace="~{fragments/nav :: head('Cola de preparación')}"></head>
 
-        <h2 class="mb-4">Cola de pedidos - Barista</h2>
+    <body>
 
-        <div th:if="${mensaje}" class="alert alert-success"
-             th:text="${mensaje}"></div>
+        <div class="pc-app">
 
-        <div th:if="${error}" class="alert alert-danger"
-             th:text="${error}"></div>
+            <aside th:replace="~{fragments/nav :: sidebar('cola')}"></aside>
 
-        <div th:if="${#lists.isEmpty(pedidos)}"
-             class="alert alert-info">
-            No hay pedidos pendientes de preparación.
-        </div>
+            <div class="pc-main">
 
-        <div th:each="pedido : ${pedidos}"
-             class="card mb-4 shadow-sm">
+                <header th:replace="~{fragments/nav :: pageHeader(
+                        'BARISTA',
+                        'Cola de preparación',
+                        'Consulta y actualiza los pedidos pendientes de preparación.'
+                        )}"></header>
 
-            <div class="card-body">
+                <main class="pc-content">
 
-                <h5 class="card-title">
-                    Pedido:
-                    <span th:text="${pedido.numeroPedido}"></span>
-                </h5>
+                    <div th:replace="~{fragments/nav :: flashMessages}"></div>
 
-                <p>
-                    <strong>Estado:</strong>
-                    <span th:text="${pedido.estadoActual}"></span>
-                </p>
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
 
-                <p>
-                    <strong>Tipo de pedido:</strong>
-                    <span th:text="${pedido.tipoPedido}"></span>
-                </p>
+                        <div>
+                            <h2>Pedidos en preparación</h2>
+                            <p class="text-muted mb-0">
+                                Gestiona el avance de cada pedido.
+                            </p>
+                        </div>
 
-                <p>
-                    <strong>Fecha:</strong>
-                    <span th:text="${pedido.fechaPedido}"></span>
-                </p>
+                        <a th:href="@{/barista/validar-retiro}"
+                           class="btn btn-pc-primary">
+                            Validar código de retiro
+                        </a>
 
-                <p>
-                    <strong>Total:</strong>
-                    ₡<span th:text="${pedido.total}"></span>
-                </p>
+                    </div>
 
-                <p>
-                    <strong>Notas:</strong>
-                    <span th:text="${pedido.notas}"></span>
-                </p>
+                    <div th:if="${#lists.isEmpty(pedidos)}"
+                         class="pc-form-card text-center py-5">
 
-                <a th:href="@{/detalle-pedido/{id}(id=${pedido.idPedido})}"
-                   class="btn btn-outline-primary btn-sm">
-                    Ver detalle
-                </a>
+                        <h3>No hay pedidos pendientes</h3>
 
-                <form th:action="@{/barista/actualizar}"
-                      method="post" class="mt-3">
+                        <p class="text-muted mb-0">
+                            Los nuevos pedidos aparecerán aquí cuando estén disponibles.
+                        </p>
 
-                    <input type="hidden" name="idPedido"
-                           th:value="${pedido.idPedido}">
+                    </div>
 
-                    <label class="form-label">
-                        Nuevo estado:
-                    </label>
+                    <div class="row g-4" th:unless="${#lists.isEmpty(pedidos)}">
 
-                    <select name="nuevoEstado"
-                            class="form-select mb-2" required>
+                        <div class="col-12 col-xl-6"
+                             th:each="pedido : ${pedidos}">
 
-                        <option value="">Seleccione</option>
+                            <div class="pc-form-card h-100">
 
-                        <option th:if="${pedido.estadoActual == 'RECIBIDO'}"
-                                value="EN_PREPARACION">
-                            En preparación
-                        </option>
+                                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
 
-                        <option th:if="${pedido.estadoActual == 'EN_PREPARACION'}"
-                                value="LISTO">
-                            Listo
-                        </option>
+                                    <div>
+                                        <p class="pc-eyebrow mb-1">PEDIDO</p>
 
-                        <option th:if="${pedido.estadoActual == 'LISTO'}"
-                                value="ENTREGADO">
-                            Entregado
-                        </option>
+                                        <h3 class="mb-0"
+                                            th:text="${pedido.numeroPedido}">
+                                        </h3>
+                                    </div>
 
-                    </select>
+                                    <span class="badge rounded-pill bg-warning text-dark"
+                                          th:text="${pedido.estadoActual}">
+                                    </span>
 
-                    <label class="form-label">
-                        ID del usuario que registra:
-                    </label>
+                                </div>
 
-                    <input type="number" name="idUsuario"
-                           class="form-control mb-2" required>
+                                <div class="mb-3">
 
-                    <label class="form-label">
-                        Observación:
-                    </label>
+                                    <p>
+                                        <strong>Tipo de pedido:</strong>
+                                        <span th:text="${pedido.tipoPedido}"></span>
+                                    </p>
 
-                    <input type="text" name="observacion"
-                           class="form-control mb-3">
+                                    <p>
+                                        <strong>Fecha:</strong>
+                                        <span th:text="${pedido.fechaPedido}"></span>
+                                    </p>
 
-                    <button type="submit" class="btn btn-success">
-                        Actualizar estado
-                    </button>
+                                    <p>
+                                        <strong>Total:</strong>
+                                        ₡<span th:text="${pedido.total}"></span>
+                                    </p>
 
-                </form>
+                                    <p>
+                                        <strong>Notas:</strong>
+                                        <span th:text="${pedido.notas} ?: 'Sin observaciones'"></span>
+                                    </p>
+
+                                </div>
+
+                                <a th:href="@{/detalle-pedido/{id}(id=${pedido.idPedido})}"
+                                   class="btn btn-pc-light mb-3">
+                                    Ver detalle del pedido
+                                </a>
+
+                                <div class="border-top pt-3">
+
+                                    <h4 class="mb-3">Actualizar estado</h4>
+
+                                    <form th:action="@{/barista/actualizar}"
+                                          method="post">
+
+                                        <input type="hidden"
+                                               name="idPedido"
+                                               th:value="${pedido.idPedido}">
+
+                                        <div class="mb-3">
+
+                                            <label class="form-label pc-form-label">
+                                                Nuevo estado
+                                            </label>
+
+                                            <select name="nuevoEstado"
+                                                    class="form-select pc-form-select"
+                                                    required>
+
+                                                <option value="">
+                                                    Seleccione un estado
+                                                </option>
+
+                                                <option th:if="${pedido.estadoActual == 'RECIBIDO'}"
+                                                        value="EN_PREPARACION">
+                                                    En preparación
+                                                </option>
+
+                                                <option th:if="${pedido.estadoActual == 'EN_PREPARACION'}"
+                                                        value="LISTO">
+                                                    Listo
+                                                </option>
+
+                                                <option th:if="${pedido.estadoActual == 'LISTO'}"
+                                                        value="ENTREGADO">
+                                                    Entregado
+                                                </option>
+
+                                            </select>
+
+                                        </div>
+
+                                        <div class="mb-3">
+
+                                            <label class="form-label pc-form-label">
+                                                ID del usuario que registra
+                                            </label>
+
+                                            <input type="number"
+                                                   name="idUsuario"
+                                                   class="form-control pc-form-control"
+                                                   required>
+
+                                        </div>
+
+                                        <div class="mb-3">
+
+                                            <label class="form-label pc-form-label">
+                                                Observación
+                                            </label>
+
+                                            <input type="text"
+                                                   name="observacion"
+                                                   class="form-control pc-form-control">
+
+                                        </div>
+
+                                        <button type="submit"
+                                                class="btn btn-pc-primary">
+                                            Actualizar estado
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </main>
 
             </div>
+
         </div>
 
-    </div>
-
-</body>
+    </body>
 </html>

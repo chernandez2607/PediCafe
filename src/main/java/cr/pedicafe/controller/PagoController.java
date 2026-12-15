@@ -8,15 +8,22 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 
 @Controller
 @RequestMapping("/pagos")
 public class PagoController {
 
     private final PagoService pagoService;
+    private final MessageSource messageSource;
 
-    public PagoController(PagoService pagoService) {
+    public PagoController(
+            PagoService pagoService,
+            MessageSource messageSource) {
+
         this.pagoService = pagoService;
+        this.messageSource = messageSource;
     }
 
     @GetMapping("/listado")
@@ -41,7 +48,14 @@ public class PagoController {
 
         } catch (IllegalArgumentException e) {
             redirectAttributes.addFlashAttribute(
-                    "error", e.getMessage());
+                    "error",
+                    messageSource.getMessage(
+                            e.getMessage(),
+                            null,
+                            e.getMessage(),
+                            LocaleContextHolder.getLocale()
+                    )
+            );
         }
 
         return "redirect:/pagos/listado";
@@ -62,7 +76,14 @@ public class PagoController {
 
         } catch (IllegalArgumentException e) {
             redirectAttributes.addFlashAttribute(
-                    "error", e.getMessage());
+                    "error",
+                    messageSource.getMessage(
+                            e.getMessage(),
+                            null,
+                            e.getMessage(),
+                            LocaleContextHolder.getLocale()
+                    )
+            );
         }
 
         return "redirect:/pagos/listado";

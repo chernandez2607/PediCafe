@@ -10,6 +10,7 @@ import java.time.ZoneId;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import cr.pedicafe.repository.UsuarioRepository;
 
 @Service
 public class BaristaService {
@@ -20,15 +21,18 @@ public class BaristaService {
     private final PedidoRepository pedidoRepository;
     private final PedidoHistorialEstadoRepository historialRepository;
     private final PagoRepository pagoRepository;
+    private final UsuarioRepository usuarioRepository;
 
     public BaristaService(
             PedidoRepository pedidoRepository,
             PedidoHistorialEstadoRepository historialRepository,
-            PagoRepository pagoRepository) {
+            PagoRepository pagoRepository,
+            UsuarioRepository usuarioRepository) {
 
         this.pedidoRepository = pedidoRepository;
         this.historialRepository = historialRepository;
         this.pagoRepository = pagoRepository;
+        this.usuarioRepository = usuarioRepository;
     }
 
     @Transactional(readOnly = true)
@@ -86,6 +90,10 @@ public class BaristaService {
         if (idPedido == null || idUsuario == null) {
             throw new IllegalArgumentException(
                     "Los datos son obligatorios");
+        }
+        if (!usuarioRepository.existsById(idUsuario)) {
+            throw new IllegalArgumentException(
+                    "El usuario ingresado no existe. Verifique el ID e inténtelo nuevamente.");
         }
 
         Pedido pedido = pedidoRepository.paraActualizar(idPedido)
